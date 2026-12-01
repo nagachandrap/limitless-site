@@ -110,11 +110,15 @@ class SiteTest(unittest.TestCase):
         _, page = load('/')
         js = '\n'.join(page.scripts)
         self.assertRegex(js, r"""['"]https://formsubmit\.co/ajax/['"]""")
-        self.assertRegex(js, r"""['"]foundingteam@limitless-enterprise\.ai['"]""")
+        self.assertRegex(js, r"""['"]foundingteam@limitara\.ai['"]""")
         forms = page.all('form')
         self.assertEqual(len(forms), 1)
         names = {a.get('name') for a in page.all('input')}
         self.assertIn('_honey', names)
+
+    def test_no_old_domain(self):
+        for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
+            self.assertNotIn('limitless-enterprise', f.read_text(), f)
 
     def test_canonical_domain(self):
         self.assertEqual((ROOT / 'CNAME').read_text().strip(), 'limitara.ai')
