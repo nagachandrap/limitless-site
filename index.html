@@ -39,17 +39,829 @@
 </header>
 
 <main>
-<!-- PART:hero -->
-<!-- PART:impossible -->
-<!-- PART:order -->
-<!-- PART:order-prompt -->
-<!-- PART:answer -->
-<!-- PART:partner -->
-<!-- PART:reasons -->
-<!-- PART:questions -->
-<!-- PART:contact -->
+<style>
+.s-hero{position:relative;overflow:hidden;background:var(--hero-grad);color:#fff}
+.s-hero__rings{position:absolute;top:0;left:50%;width:1440px;max-width:none;height:100%;transform:translateX(-50%);object-fit:cover;object-position:top;pointer-events:none}
+.s-hero__rings--m{display:none}
+.s-hero__wrap{position:relative;padding-top:71px}
+.s-hero__rail{position:absolute;top:-1.5px;left:calc(var(--gutter) - 1.5px);width:3px;height:calc(100% + 3px);pointer-events:none}
+.s-hero__rail--r{display:none}
+.s-hero__rail::before{content:"";position:absolute;top:-2px;left:-2px;width:7px;height:7px;background:#fff}
+.s-hero__rail img{width:3px;height:100%}
+.s-hero__eyebrow{display:flex;align-items:center;gap:15px;opacity:.85;font-size:14px;line-height:18.2px;letter-spacing:.12em;padding-left:1.6px}
+.s-hero__eyebrow img{width:14px;height:14px}
+.s-hero__text{position:relative;max-width:min(520px,calc(100% - 480px))}
+.s-hero h1{margin-top:10px;font-size:clamp(44px,5.28vw,76px);line-height:1.02;font-weight:400;letter-spacing:-.03em}
+.s-hero__h1-m{display:none}
+.s-hero__lead{margin-top:33px;font-size:23px;line-height:1.45;color:var(--lav);max-width:490px}
+.s-hero__lead b{font-weight:500;color:#fff}
+.s-hero__cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.s-hero__visual{position:absolute;top:131px;right:var(--gutter);width:460px;height:430px}
+.s-hero__orb{position:absolute;left:18.8px;top:0;width:423px;height:423px;max-width:none}
+.s-hero__note{display:none}
+.s-card{position:absolute;width:250px;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.36);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff}
+.s-card__meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:14.4px;font-weight:500;letter-spacing:.04em;color:rgba(255,255,255,.8)}
+.s-card p{margin-top:4px;font-size:14px;line-height:19.6px}
+.s-card--1{left:.4px;top:9.2px}
+.s-card--2{left:210.4px;top:161px}
+.s-card--3{left:37.2px;top:345.8px;background:rgba(255,255,255,.92);color:var(--ink)}
+.s-card--3 .s-card__meta{color:var(--muted)}
+.s-hero__facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:55px;border-top:1px solid rgba(255,255,255,.22);padding-bottom:30px}
+.s-hero__fact{padding:27px 0 0}
+.s-hero__fact+.s-hero__fact{padding-left:30px;border-left:1px solid rgba(255,255,255,.22);margin-top:-1px}
+.s-hero__fact h2{font-size:14px;line-height:16.8px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.s-hero__fact p{margin-top:12px;font-size:15.5px;line-height:23.2px;color:#ebe6ff;max-width:345px}
+@media (max-width:820px){
+  .s-hero__rings--d{display:none}.s-hero__rings--m{display:block;width:390px}
+  .s-hero__wrap{padding-top:39px}
+  .s-hero__rail--r{display:block;left:auto;right:calc(var(--gutter) - 1.5px)}
+  .s-hero__text{max-width:none}
+  .s-hero__eyebrow{padding-left:0}
+  .s-hero h1{margin-top:48px;font-size:30px;line-height:32.4px;letter-spacing:-.03em;max-width:280px}
+  .s-hero__h1-d,.s-hero__lead{display:none}.s-hero__h1-m{display:inline}
+  .s-hero__cta{flex-direction:column;gap:12px;margin-top:102px}
+  .s-hero__cta .btn{width:100%}
+  .s-hero__visual{position:relative;top:auto;right:auto;width:auto;height:auto;margin:26px -3px 0 30px;display:flex;flex-direction:column;gap:8px}
+  .s-hero__visual::before{content:"";position:absolute;left:-28px;top:-22px;width:3px;height:336px;background:url(/assets/hero/rail-cards.svg) no-repeat}
+  .s-hero__orb{display:none}
+  .s-card{position:static;width:auto}
+  .s-card--3{margin-top:19px}
+  .s-hero__note{display:block;font-size:12px;line-height:19.2px;color:rgba(255,255,255,.7);margin-top:4px}
+  .s-hero__facts{display:block;margin-top:60px;padding-bottom:20px}
+  .s-hero__fact,.s-hero__fact+.s-hero__fact{padding:20px 0 17px;border-left:0;margin:0}
+  .s-hero__fact+.s-hero__fact{border-top:1px solid rgba(255,255,255,.22)}
+  .s-hero__fact p{max-width:335px}
+}
+@media (min-width:821px) and (max-width:1200px){.s-hero__lead{font-size:20px}.s-hero__facts{margin-top:110px}}
+</style>
+<section id="top" class="s-hero">
+  <img class="s-hero__rings s-hero__rings--d" src="/assets/hero/rings-desktop.svg" alt="">
+  <img class="s-hero__rings s-hero__rings--m" src="/assets/hero/rings-mobile.svg" alt="">
+  <div class="container s-hero__wrap">
+    <div class="s-hero__rail"><img src="/assets/hero/rail-desktop.svg" alt=""></div>
+    <div class="s-hero__rail s-hero__rail--r"><img src="/assets/hero/rail-mobile.svg" alt=""></div>
+    <div class="s-hero__text">
+      <p class="s-hero__eyebrow"><img src="/assets/hero/dot.svg" alt="">THE NEXT GENERATION OF BUSINESS</p>
+      <h1><span class="s-hero__h1-d">The Next Generation of Your Business.</span><span class="s-hero__h1-m">A Business that runs itself. Grows itself. And brings out the extraordinary in everyone.</span></h1>
+      <p class="s-hero__lead">An important order lands at <b>9:02</b>. By <b>9:04</b> your business has spotted the shortage nobody asked about. By <b>9:20</b> a realistic promise is on its way, and all anyone had to do was <b>approve it.</b></p>
+      <div class="s-hero__cta">
+        <a class="btn btn--amber" href="/#order">See that order unfold <img src="/assets/hero/arrow-down.svg" alt=""></a>
+        <a class="btn btn--ghost" href="/#contact">Explore a Partnership</a>
+      </div>
+    </div>
+    <div class="s-hero__visual">
+      <img class="s-hero__orb" src="/assets/hero/orb.svg" alt="">
+      <div class="s-card s-card--1"><div class="s-card__meta"><span>New order</span><span>9:02</span></div><p>10,000 cartons for 25 Sept, from a long-standing customer.</p></div>
+      <div class="s-card s-card--2"><div class="s-card__meta"><span>Noticed</span><span>9:04</span></div><p>Board stock covers only 6,000 by that date.</p></div>
+      <div class="s-card s-card--3"><div class="s-card__meta"><span>Head of Sales</span><span>9:20</span></div><p>6,000 now, 4,000 on 2 Oct.</p></div>
+      <p class="s-hero__note">Illustrative example</p>
+    </div>
+    <div class="s-hero__facts">
+      <div class="s-hero__fact"><h2>What we do</h2><p>We make established businesses increasingly autonomous: able to think ahead and act on their own.</p></div>
+      <div class="s-hero__fact"><h2>What changes</h2><p>Your business sees what needs attention, proposes the next step, and your people decide.</p></div>
+      <div class="s-hero__fact"><h2>How it starts</h2><p>A conversation with you. Then one valuable problem, solved with your team and the systems you already run.</p></div>
+    </div>
+  </div>
+</section>
+<style>
+.s-impossible{background:#f7f5fa;color:var(--ink)}
+.s-impossible__top{padding-top:63px}
+.s-impossible__eyebrow{display:flex;align-items:center;gap:15px;color:#5c339e;font-size:14px;line-height:18.2px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+.s-impossible__eyebrow img{width:14px;height:14px}
+.s-impossible h2{margin-top:12px;max-width:430px;font-size:clamp(46px,5.28vw,76px);line-height:1.06;font-weight:400;letter-spacing:-.025em}
+.s-impossible__row{display:grid;grid-template-columns:minmax(0,560fr) minmax(0,470fr);gap:58px;align-items:center;margin-top:128px}
+.s-impossible__row:first-of-type{margin-top:134px}
+.s-impossible__art{width:100%;height:auto;background:linear-gradient(180deg,#0d0a26,#21125e)}
+.s-impossible__big{font-size:clamp(34px,3.6vw,51.84px);line-height:1.1;font-weight:400;letter-spacing:-.01em}
+.s-impossible__big b{font-weight:500;color:var(--violet)}
+.s-impossible__closing{margin-top:125px;max-width:620px}
+.s-impossible__closing .s-impossible__big{letter-spacing:-.025em}
+.s-impossible__closing p+p{margin-top:23px}
+.s-impossible__closing em{font-style:normal;color:#ff3366}
+.s-impossible__band{position:relative;overflow:hidden;margin-top:67px;background:var(--hero-grad);color:#fff}
+.s-impossible__rings{position:absolute;top:0;left:50%;width:1440px;max-width:none;height:100%;transform:translateX(-50%);object-fit:cover;pointer-events:none}
+.s-impossible__rings--m{display:none}
+.s-impossible__band .container{position:relative;padding-top:59px;padding-bottom:68px}
+.s-impossible__q{max-width:740px;font-size:clamp(38px,4.6vw,66.24px);line-height:1.08;font-weight:400;letter-spacing:-.02em}
+.s-impossible__q em{font-style:normal;color:#ff7d2e}
+@media (max-width:820px){
+  .s-impossible__top{padding-top:63px}
+  .s-impossible h2{margin-top:14px;font-size:44px;line-height:46.6px;letter-spacing:-.025em;max-width:260px}
+  .s-impossible__row{display:block;margin-top:130px}
+  .s-impossible__row:first-of-type{margin-top:132px}
+  .s-impossible__big{margin-top:18px;font-size:30px;line-height:33px;max-width:250px}
+  .s-impossible__closing{margin-top:128px}
+  .s-impossible__closing .s-impossible__big{margin-top:0;font-size:28px;line-height:30.8px;letter-spacing:-.025em;max-width:340px}
+  .s-impossible__closing p+p{margin-top:12px}
+  .s-impossible__band{margin-top:65px}
+  .s-impossible__rings--d{display:none}.s-impossible__rings--m{display:block;width:390px}
+  .s-impossible__band .container{padding-top:62px;padding-bottom:50px}
+  .s-impossible__q{font-size:30px;line-height:32.4px;max-width:340px}
+}
+</style>
+<section id="impossible" class="s-impossible">
+  <div class="container">
+    <div class="s-impossible__top">
+      <p class="s-impossible__eyebrow"><img src="/assets/impossible/dot.svg" alt="">The Next Impossible Thing</p>
+      <h2>The world is learning to run itself.</h2>
+    </div>
+    <div class="s-impossible__row">
+      <picture><source media="(max-width:820px)" srcset="/assets/impossible/car-mobile.svg"><img class="s-impossible__art" src="/assets/impossible/car-desktop.svg" alt=""></picture>
+      <p class="s-impossible__big">We’ve built cars that <b>drive themselves.</b></p>
+    </div>
+    <div class="s-impossible__row">
+      <picture><source media="(max-width:820px)" srcset="/assets/impossible/rocket-mobile.svg"><img class="s-impossible__art" src="/assets/impossible/rocket-desktop.svg" alt=""></picture>
+      <p class="s-impossible__big">Rockets that <b>land themselves.</b></p>
+    </div>
+    <div class="s-impossible__row">
+      <picture><source media="(max-width:820px)" srcset="/assets/impossible/factory-mobile.svg"><img class="s-impossible__art" src="/assets/impossible/factory-desktop.svg" alt=""></picture>
+      <p class="s-impossible__big">Factories that <b>increasingly run themselves.</b></p>
+    </div>
+    <div class="s-impossible__closing">
+      <p class="s-impossible__big">Businesses made all of this possible.</p>
+      <p class="s-impossible__big">So why haven’t we taught businesses to <em>run themselves?</em></p>
+    </div>
+  </div>
+  <div class="s-impossible__band">
+    <img class="s-impossible__rings s-impossible__rings--d" src="/assets/impossible/rings-desktop.svg" alt="">
+    <img class="s-impossible__rings s-impossible__rings--m" src="/assets/impossible/rings-mobile.svg" alt="">
+    <div class="container"><p class="s-impossible__q">What if the next extraordinary thing that learns to run itself is <em>the business you spent your life building?</em></p></div>
+  </div>
+</section>
+<style>
+.s-order{background:linear-gradient(160deg,#f2edff 0%,#fff5e8 42%,#ffedf2 70%,#edf2ff 100%);padding:88px 0}
+.s-order__grid{display:grid;grid-template-columns:minmax(0,480px) minmax(0,552px);justify-content:space-between;gap:48px}
+.s-order .eyebrow{display:flex;align-items:center;gap:14px;color:#5c339e}
+.s-order .eyebrow img{width:14px;height:14px}
+.s-order h2{margin-top:12px;font-size:48px;font-weight:400;line-height:50.9px;letter-spacing:-1.2px;max-width:420px}
+.s-order__intro{margin-top:18px;max-width:420px;font-size:15px;line-height:24px;color:var(--muted)}
+.s-order__bars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:460px;margin-top:26px}
+.s-order__bars i{height:3px;background:var(--violet)}
+.s-order__steps{list-style:none;margin-top:34px;display:grid;gap:32px}
+.s-order__time{font-size:15px;font-weight:500;line-height:18px;letter-spacing:.06em;color:#5c339e}
+.s-order h3{margin-top:10px;max-width:480px;font-size:27.36px;font-weight:400;line-height:32.8px;letter-spacing:-.41px;color:#1a1438}
+.s-order__rows{margin-top:16px;display:grid;gap:12px}
+.s-order__row{display:grid;grid-template-columns:74px 1fr;font-size:15.5px;line-height:23.2px}
+.s-order__row dt{padding-top:3px;font-size:12px;font-weight:500;line-height:14.4px;letter-spacing:.08em;text-transform:uppercase;color:#7d7a99}
+.s-order__row--next dt{color:var(--violet)}
+.s-order__row dd{color:var(--muted);max-width:400px}
+.s-order__row--next dd{color:var(--ink)}
+
+.s-order__vis{align-self:center;position:relative;min-height:497px;background:var(--ink) url(/assets/order/rings.svg) center top/100% auto no-repeat;background-color:#0d0a26;padding:14px 16px 0;display:flex;flex-direction:column;align-items:center;color:#fff}
+.s-order__range{align-self:flex-start;font-size:15px;font-weight:500;line-height:18px;letter-spacing:.04em;color:var(--gold)}
+.s-order__ill{display:none}
+.s-order__card{background:#fff;border-radius:0;color:var(--ink);width:min(331px,100%)}
+.s-order__new{width:250px;max-width:100%;height:122px;margin-top:26px;text-align:center;opacity:.35;padding-top:14px}
+.s-order__new small,.s-order__prop small{display:block;font-size:11.5px;font-weight:500;line-height:13.8px;letter-spacing:.08em;color:#7d7a99}
+.s-order__new strong{display:block;margin-top:3px;font-size:19px;font-weight:500;line-height:22.8px}
+.s-order__new span{display:block;margin:6px auto 0;max-width:193px;font-size:13.5px;line-height:21.6px;color:var(--muted)}
+.s-order__prop{padding:13px 15px 0;height:89px;position:relative}
+.s-order__prop strong{display:block;margin-top:2px;font-size:17px;font-weight:500;line-height:20.4px}
+.s-order__prop div{display:flex;justify-content:space-between;margin-top:5px;font-size:13.5px;line-height:21.6px;color:var(--muted)}
+.s-order__prop b{font-weight:600;color:#0a7d54}
+.s-order__chips{list-style:none;margin-top:54px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px;max-width:360px;position:relative}
+/* connector: replaces the unexported Figma line group */
+.s-order__chips::before{content:"";position:absolute;left:50%;top:-30px;height:24px;border-left:1px dashed rgba(255,191,0,.5)}
+.s-order__chips li{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:1px solid var(--amber);border-radius:16px;background:rgba(255,191,0,.08);font-size:13px;font-weight:500;color:var(--gold)}
+.s-order__chips li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.s-order__next{margin-top:36px;font-size:13px;line-height:20.8px;color:#c9bff0}
+
+@media (max-width:1100px){.s-order__grid{grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:32px}.s-order h2{font-size:40px;line-height:44px}}
+@media (max-width:820px){
+  .s-order{padding:0 0 40px}
+  .s-order__grid{display:flex;flex-direction:column;gap:15px}
+  .s-order__vis{order:-1;width:100%;min-height:378px;border-radius:12px;background-image:url(/assets/order/rings-mobile.svg);background-size:100% auto;padding:14px 16px 0}
+  .s-order__vis{margin-top:0}
+  .s-order__range{font-size:15px}
+  .s-order__ill{display:block;position:absolute;top:15px;right:16px;font-size:12px;line-height:19px;color:#8a87a3}
+  .s-order__card{border-radius:8px}
+  .s-order__new{width:231px;height:111px;margin-top:14px;padding-top:10px}
+  .s-order__new strong{font-size:16px;line-height:19.2px}
+  .s-order__prop{width:258px;height:89px;margin-top:-20px;padding-left:15px}
+  .s-order__chips{margin-top:22px;max-width:276px;gap:6px 10px}
+  .s-order__chips::before{display:none}
+  .s-order__next{margin-top:12px;font-size:12px;line-height:19.2px}
+  .s-order .eyebrow{margin-top:8px}
+  .s-order h2{margin-top:6px;font-size:26px;line-height:27.6px;letter-spacing:-.65px;max-width:230px}
+  .s-order__intro{display:none}
+  .s-order__bars{margin-top:15px;gap:6px}
+  .s-order__steps{margin-top:18px;gap:46px}
+  .s-order h3{margin-top:9px;font-size:21px;line-height:25.2px;letter-spacing:-.32px}
+  .s-order__rows{margin-top:12px;gap:14px}
+  .s-order__row{grid-template-columns:64px 1fr;font-size:14.5px;line-height:21.8px}
+}
+@media (prefers-reduced-motion:reduce){.s-order *{transition:none!important}}
+</style>
+<section id="order" class="s-order" aria-labelledby="order-h">
+  <div class="container s-order__grid">
+    <div class="s-order__story">
+      <p class="eyebrow"><img src="/assets/order/marker.svg" alt="">Make it real</p>
+      <h2 id="order-h">One order, minute by minute.</h2>
+      <p class="s-order__intro">Illustrative example: a packaging manufacturer receives a large order from a long-standing customer. Here is the same morning, today and next.</p>
+      <div class="s-order__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <ol class="s-order__steps">
+        <li>
+          <div class="s-order__time">9:02</div>
+          <h3>An important order lands.</h3>
+          <dl class="s-order__rows">
+            <div class="s-order__row"><dt>Today</dt><dd>Sales replies “let me check” and starts calling the plant, stores and accounts.</dd></div>
+            <div class="s-order__row s-order__row--next"><dt>Next</dt><dd>The order is understood the moment it arrives: 10,000 cartons, due 25 September.</dd></div>
+          </dl>
+        </li>
+        <li>
+          <div class="s-order__time">9:03</div>
+          <h3>Everything relevant comes together.</h3>
+          <dl class="s-order__rows">
+            <div class="s-order__row"><dt>Today</dt><dd>Stock sits in one system, the production plan in a spreadsheet, credit with Finance.</dd></div>
+            <div class="s-order__row s-order__row--next"><dt>Next</dt><dd>Stock, line capacity, print specs and the customer’s credit are weighed at once, the way you would if you had the time.</dd></div>
+          </dl>
+        </li>
+        <li>
+          <div class="s-order__time">9:04</div>
+          <h3>A shortage is caught before<br>a promise is made.</h3>
+          <dl class="s-order__rows">
+            <div class="s-order__row"><dt>Today</dt><dd>It surfaces days later, after the date has already been promised.</dd></div>
+            <div class="s-order__row s-order__row--next"><dt>Next</dt><dd>Board stock covers 6,000 of 10,000 cartons by 25 September. Flagged before anyone asked.</dd></div>
+          </dl>
+        </li>
+        <li>
+          <div class="s-order__time">9:20</div>
+          <h3>A realistic promise.<br>Your people decide.</h3>
+          <dl class="s-order__rows">
+            <div class="s-order__row"><dt>Today</dt><dd>A difficult call with the customer, a week too late.</dd></div>
+            <div class="s-order__row s-order__row--next"><dt>Next</dt><dd>Proposed: 6,000 now, 4,000 on 2 October. The Head of Sales reviews the full picture and approves.</dd></div>
+          </dl>
+        </li>
+        <li>
+          <div class="s-order__time">9:21</div>
+          <h3>Everyone moves. And it remembers.</h3>
+          <dl class="s-order__rows">
+            <div class="s-order__row"><dt>Today</dt><dd>Five teams find out through five different threads.</dd></div>
+            <div class="s-order__row s-order__row--next"><dt>Next</dt><dd>Stock reserved, production and dispatch briefed, customer informed. Next time, the approved answer is ready to suggest.</dd></div>
+          </dl>
+        </li>
+      </ol>
+    </div>
+    <div class="s-order__vis" role="img" aria-label="Illustration: a 10,000 carton order is proposed as 6,000 now and 4,000 on 2 October, approved by the Head of Sales; stock, production, dispatch and customer are updated.">
+      <span class="s-order__range">9:02 → 9:21</span>
+      <span class="s-order__ill">Illustrative</span>
+      <div class="s-order__card s-order__new"><small>NEW ORDER</small><strong>10,000 cartons</strong><span>Due 25 Sept · long-standing customer</span></div>
+      <div class="s-order__card s-order__prop"><small>PROPOSED</small><strong>6,000 now · 4,000 on 2 Oct</strong><div><span>Head of Sales</span><b>Approved ✓</b></div></div>
+      <ul class="s-order__chips"><li>Stock reserved</li><li>Production</li><li>Dispatch</li><li>Customer informed</li></ul>
+      <p class="s-order__next">Next time: approved answer ready to suggest</p>
+    </div>
+  </div>
+</section>
+<style>
+.s-order-prompt{background:#fff;border-bottom:1px solid var(--line);padding:43px 0 40px}
+.s-order-prompt .container{display:flex;align-items:center;justify-content:space-between;gap:48px}
+.s-order-prompt h2{max-width:630px;font-size:30px;font-weight:400;line-height:39px;letter-spacing:-.45px}
+.s-order-prompt .btn{flex:none}
+@media (max-width:820px){
+  .s-order-prompt{padding:32px 0 33px}
+  .s-order-prompt .container{flex-direction:column;align-items:stretch;gap:31px}
+  .s-order-prompt h2{font-size:22px;line-height:28.6px;letter-spacing:-.33px}
+}
+</style>
+<section id="order-prompt" class="s-order-prompt" aria-labelledby="order-prompt-h">
+  <div class="container">
+    <h2 id="order-prompt-h">Which order, delay or decision in your business would you want to see handled this way?</h2>
+    <a class="btn btn--violet" href="/#contact">Tell us about it <img src="/assets/icon-arrow-right.svg" alt=""></a>
+  </div>
+</section>
+<style>
+/* rail offset = content edge of .container */
+.s-answer{--edge:max(var(--gutter),calc(50% - 544px));position:relative;overflow:hidden;background:var(--hero-grad);color:#fff;padding:139px 0 140px}
+.s-answer [hidden]{display:none}
+.s-answer__rings{position:absolute;top:0;right:0;width:1440px;max-width:none;height:auto;pointer-events:none}
+.s-answer__rings--m{display:none}
+.s-answer__rail{position:absolute;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.18) 0 2px,transparent 2px 6px)}
+.s-answer__rail::before{content:"";position:absolute;top:-3.5px;left:-3px;width:7px;height:7px;background:#fff}
+.s-answer__rail--l{left:var(--edge)}.s-answer__rail--r{right:var(--edge)}
+.s-answer__in{position:relative}
+.s-answer__eyebrow{display:flex;align-items:center;gap:15px;color:var(--gold);margin-bottom:14px}
+.s-answer__eyebrow img{width:14px;height:14px}
+.s-answer__h{font-size:clamp(40px,3.89vw,56px);line-height:1.0607;letter-spacing:-.025em;font-weight:400;max-width:514px}
+.s-answer__lead{margin-top:29px;max-width:657px;font-size:clamp(34px,3.47vw,50px);line-height:1.12;font-weight:400}
+.s-answer__lead em{font-style:normal;color:#ff7d2e}
+.s-answer__cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:74px;padding-top:35px}
+.s-answer__col{position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:50px 29px 40px;min-height:325px}
+.s-answer__ico{position:absolute;left:25px;top:-35px;width:72px;height:72px}
+.s-answer__ico img{width:72px;height:72px}
+.s-answer__ico--rs span{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;line-height:1;padding-right:8px}
+.s-answer__col h3{font-size:27.36px;line-height:32.8px;letter-spacing:-.015em;font-weight:400}
+.s-answer__col p{margin-top:10px;font-size:16px;line-height:25.6px;color:#dbd6fa}
+.s-answer__stat{margin-top:18px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+.s-answer__stat strong{display:block;font-size:34px;line-height:34px;letter-spacing:-.02em;font-weight:400;color:var(--amber)}
+.s-answer__stat span{display:block;margin-top:6px;font-size:14px;line-height:22.4px;color:#dbd6fa}
+.s-answer__hr{border:0;height:1px;background:rgba(255,255,255,.18);margin:95px 0 56px}
+.s-answer__head2{display:grid;grid-template-columns:1fr 437px;gap:50px;align-items:start;margin-top:0}
+.s-answer__head2 h2{font-size:40px;line-height:44px;letter-spacing:-.02em;font-weight:400;max-width:456px}
+.s-answer__head2 p{margin-top:13px;font-size:16px;line-height:25.6px;color:#dbd6fa}
+.s-answer__tabs{display:flex;gap:4px;width:max-content;max-width:100%;margin-top:31px;padding:6px;border:1px solid rgba(255,255,255,.2);border-radius:28px;background:rgba(255,255,255,.08)}
+.s-answer__tabs button{flex:none;height:44px;padding:0 20px;border:0;border-radius:22px;background:transparent;color:#dbd6fa;font-size:15px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.s-answer__tabs button:hover{color:#fff}
+.s-answer__tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+.s-answer__panel{display:grid;grid-template-columns:1fr 609.5px;gap:12px;margin-top:27px;align-items:start}
+.s-answer__who h3{font-size:32px;line-height:38.4px;letter-spacing:-.02em;font-weight:400}
+.s-answer__who p{margin-top:12px;font-size:16px;line-height:25.6px;color:#dbd6fa}
+.s-answer__notes{list-style:none;display:flex;flex-direction:column;gap:1.5px;margin-top:1px}
+.s-answer__note{display:flex;gap:14px;padding:20px 20px 20px 19px;min-height:109px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.s-answer__dot{flex:none;width:16px;height:16px;border-radius:50%;background:var(--amber);margin-top:1px}
+.s-answer__note--p .s-answer__dot{background:#ff3366}
+.s-answer__label{font-size:11.5px;line-height:13.8px;letter-spacing:.08em;font-weight:600;text-transform:uppercase;color:#a8a3c9}
+.s-answer__note--p .s-answer__label{color:var(--gold)}
+.s-answer__body{margin-top:6px;font-size:15.5px;line-height:23.2px}
+.s-answer__fine{margin-top:9px;max-width:465px;font-size:13px;line-height:20.8px;color:#bdb5e8}
+.s-answer__cta{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:48px}
+.s-answer__cta p{max-width:494px;font-size:14px;line-height:22.4px;color:#cfc4ff}
+@media (max-width:1100px){.s-answer__panel{grid-template-columns:1fr minmax(0,609px)}}
+@media (max-width:820px){
+  .s-answer{padding:87px 0 88px}
+  .s-answer__rings{display:none}.s-answer__rings--m{display:block;width:390px;right:0}
+  .s-answer__h{font-size:34px;line-height:36px;letter-spacing:-.025em;max-width:320px}
+  .s-answer__lead{font-size:30px;line-height:1.125;margin-top:27px}
+  .s-answer__cols{grid-template-columns:1fr;gap:56px;margin-top:48px}
+  .s-answer__col{min-height:0;padding:50px 29px 30px}
+  .s-answer__col h3{font-size:22px;line-height:26.4px;letter-spacing:-.015em}
+  .s-answer__hr{margin:63px 0 41px}
+  .s-answer__head2{grid-template-columns:1fr;gap:17px}
+  .s-answer__head2 h2{font-size:28px;line-height:30.8px;letter-spacing:-.02em}
+  .s-answer__head2 p{margin-top:0}
+  .s-answer__tabs{width:auto;margin-right:calc(-1*var(--gutter));margin-top:29px;overflow-x:auto;border-radius:28px 0 0 28px;border-right:0;scrollbar-width:none}
+  .s-answer__tabs::-webkit-scrollbar{display:none}
+  .s-answer__panel{grid-template-columns:1fr;gap:33px;margin-top:27px}
+  .s-answer__who h3{font-size:24px;line-height:28.8px;letter-spacing:-.02em}
+  .s-answer__who p{margin-top:12px}
+  .s-answer__notes{margin-top:-8px}
+  .s-answer__note{min-height:0}
+  .s-answer__fine{max-width:none}
+  .s-answer__cta{flex-direction:column;gap:24px;margin-top:47px}
+  .s-answer__cta .btn{width:100%}
+}
+
+</style>
+<section id="answer" class="s-answer">
+  <img class="s-answer__rings" src="/assets/answer/rings.svg" alt="" width="1440" height="2008">
+  <img class="s-answer__rings s-answer__rings--m" src="/assets/answer/rings-mobile.svg" alt="" width="390" height="2548">
+  <span class="s-answer__rail s-answer__rail--l" aria-hidden="true"></span><span class="s-answer__rail s-answer__rail--r" aria-hidden="true"></span>
+  <div class="container s-answer__in">
+    <p class="s-answer__eyebrow eyebrow"><img src="/assets/answer/dot-ring.svg" alt="" width="14" height="14">The answer</p>
+    <h2 class="s-answer__h">That was one order. Now picture your whole business.</h2>
+    <p class="s-answer__lead">Your business, running itself. Growing itself. <em>And bringing out the extraordinary in everyone.</em></p>
+    <div class="s-answer__cols">
+      <article class="s-answer__col"><img class="s-answer__ico" src="/assets/answer/icon-runs.svg" alt="" width="72" height="72"><h3>It runs itself.</h3><p>It sees what is happening, identifies what needs attention and helps keep work moving.</p></article>
+      <article class="s-answer__col"><span class="s-answer__ico s-answer__ico--rs"><img src="/assets/answer/icon-grows.svg" alt="" width="72" height="72"><span aria-hidden="true">₹</span></span><h3>It grows itself.</h3><p>It can uncover opportunities and help your teams act on them.</p>
+        <div class="s-answer__stat"><strong>₹8–16 Cr</strong><span>potential added sales when a ₹400 Cr manufacturer gets 2–4% more saleable output. Illustrative.</span></div></article>
+      <article class="s-answer__col"><img class="s-answer__ico" src="/assets/answer/icon-people.svg" alt="" width="72" height="72"><h3>It brings out the extraordinary in everyone.</h3><p>Your people have more of the enterprise’s knowledge behind every decision.</p></article>
+    </div>
+    <hr class="s-answer__hr">
+    <p class="s-answer__eyebrow s-answer__eyebrow--2 eyebrow"><img src="/assets/answer/dot-ring.svg" alt="" width="14" height="14">See it from your seat</p>
+    <div class="s-answer__head2">
+      <h2>What would your business notice for you?</h2>
+      <p>Pick a seat at your table. These are the kinds of things a business that thinks ahead brings to you, before anyone has to ask.</p>
+    </div>
+    <div class="s-answer__tabs" role="tablist" aria-label="Role">
+      <button type="button" role="tab" id="ans-tab-ceo" aria-selected="true" aria-controls="ans-panel-ceo" tabindex="0">CEO</button>
+      <button type="button" role="tab" id="ans-tab-sales" aria-selected="false" aria-controls="ans-panel-sales" tabindex="-1">Sales</button>
+      <button type="button" role="tab" id="ans-tab-plant" aria-selected="false" aria-controls="ans-panel-plant" tabindex="-1">Plant</button>
+      <button type="button" role="tab" id="ans-tab-finance" aria-selected="false" aria-controls="ans-panel-finance" tabindex="-1">Finance</button>
+      <button type="button" role="tab" id="ans-tab-procurement" aria-selected="false" aria-controls="ans-panel-procurement" tabindex="-1">Procurement</button>
+    </div>
+    <div class="s-answer__panel" role="tabpanel" id="ans-panel-ceo" aria-labelledby="ans-tab-ceo">
+      <div class="s-answer__who"><h3>For your Managing Director</h3><p>The whole picture, and only what needs you.</p></div>
+        <ul class="s-answer__notes">
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Three orders this month are at risk of slipping. Two can be saved with an extra shift on Line 2.</p></div></li>
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Two large customers are paying later than they usually do. Working capital will tighten next month.</p></div></li>
+          <li class="s-answer__note s-answer__note--p"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">PROPOSED · AWAITING YOUR APPROVAL</p><p class="s-answer__body">Spare capacity in October matched to four customers who usually reorder then.</p></div></li>
+        </ul>
+    </div>
+    <!-- PLACEHOLDER: needs owner copy (heading, subtitle and three notices for this seat) -->
+    <div class="s-answer__panel" role="tabpanel" id="ans-panel-sales" aria-labelledby="ans-tab-sales" hidden>
+      <div class="s-answer__who"><h3>For your Sales Head</h3><p>Short placeholder subtitle for the sales seat.</p></div>
+        <ul class="s-answer__notes">
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--p"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">PROPOSED · AWAITING YOUR APPROVAL</p><p class="s-answer__body">Placeholder proposal for this seat.</p></div></li>
+        </ul>
+    </div>
+    <!-- PLACEHOLDER: needs owner copy (heading, subtitle and three notices for this seat) -->
+    <div class="s-answer__panel" role="tabpanel" id="ans-panel-plant" aria-labelledby="ans-tab-plant" hidden>
+      <div class="s-answer__who"><h3>For your Plant Head</h3><p>Short placeholder subtitle for the plant seat.</p></div>
+        <ul class="s-answer__notes">
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--p"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">PROPOSED · AWAITING YOUR APPROVAL</p><p class="s-answer__body">Placeholder proposal for this seat.</p></div></li>
+        </ul>
+    </div>
+    <!-- PLACEHOLDER: needs owner copy (heading, subtitle and three notices for this seat) -->
+    <div class="s-answer__panel" role="tabpanel" id="ans-panel-finance" aria-labelledby="ans-tab-finance" hidden>
+      <div class="s-answer__who"><h3>For your Finance Head</h3><p>Short placeholder subtitle for the finance seat.</p></div>
+        <ul class="s-answer__notes">
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--p"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">PROPOSED · AWAITING YOUR APPROVAL</p><p class="s-answer__body">Placeholder proposal for this seat.</p></div></li>
+        </ul>
+    </div>
+    <!-- PLACEHOLDER: needs owner copy (heading, subtitle and three notices for this seat) -->
+    <div class="s-answer__panel" role="tabpanel" id="ans-panel-procurement" aria-labelledby="ans-tab-procurement" hidden>
+      <div class="s-answer__who"><h3>For your Procurement Head</h3><p>Short placeholder subtitle for the procurement seat.</p></div>
+        <ul class="s-answer__notes">
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--n"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">NOTICED</p><p class="s-answer__body">Placeholder notice for this seat.</p></div></li>
+          <li class="s-answer__note s-answer__note--p"><span class="s-answer__dot" aria-hidden="true"></span><div><p class="s-answer__label">PROPOSED · AWAITING YOUR APPROVAL</p><p class="s-answer__body">Placeholder proposal for this seat.</p></div></li>
+        </ul>
+    </div>
+    <p class="s-answer__fine">Illustrative scenarios of the future we build toward. Consequential actions always wait for the right person’s approval.</p>
+    <div class="s-answer__cta">
+      <p>Which of these would you want first? That is usually where a partnership begins.</p>
+      <a class="btn btn--amber" href="/#contact">Explore a Partnership <img src="/assets/answer/arrow-ink.svg" alt=""></a>
+    </div>
+  </div>
+</section>
+<script>(function(){
+  var list=document.querySelector('.s-answer [role=tablist]'),tabs=[].slice.call(list.querySelectorAll('[role=tab]'));
+  function show(i){tabs.forEach(function(t,j){
+    t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden=i!==j;});tabs[i].focus();}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i);});});
+  list.addEventListener('keydown',function(e){
+    var i=tabs.indexOf(document.activeElement),n=tabs.length;if(i<0)return;
+    var to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];
+    if(to!==undefined){e.preventDefault();show(to);}});
+})();</script>
+<style>
+.s-partner{--edge:max(var(--gutter),calc(50% - 544px));position:relative;overflow:hidden;background:#fff;padding:139px 0 140px}
+.s-partner__rail{position:absolute;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,var(--line) 0 2px,transparent 2px 6px)}
+.s-partner__rail--l{left:var(--edge)}.s-partner__rail--r{right:var(--edge)}
+.s-partner__in{position:relative}
+.s-partner__eyebrow{display:flex;align-items:center;gap:15px;color:#5c339e;margin-bottom:14px}
+.s-partner__eyebrow img{width:14px;height:14px}
+.s-partner__head{display:grid;grid-template-columns:1fr 435px;gap:50px}
+.s-partner h2{font-size:clamp(40px,3.89vw,56px);line-height:1.0607;letter-spacing:-.025em;font-weight:400;max-width:606px}
+.s-partner__lead{margin-top:58px;font-size:24px;line-height:33.6px;letter-spacing:-.01em;color:var(--muted)}
+.s-partner__hr{border:0;height:1px;background:var(--line);margin:67px 0 35px}
+.s-partner__steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:29px}
+.s-partner__steps img{width:28px;height:28px}
+.s-partner__steps h3{margin-top:26px;font-size:22px;line-height:26.4px;letter-spacing:-.015em;font-weight:400}
+.s-partner__steps p{margin-top:9px;font-size:15.5px;line-height:24.8px;color:var(--muted);max-width:250px}
+@media (max-width:1000px){.s-partner__steps{grid-template-columns:repeat(2,1fr);gap:40px 29px}}
+@media (max-width:820px){
+  .s-partner{padding:87px 0 88px}
+  .s-partner__head{grid-template-columns:1fr;gap:18px}
+  .s-partner h2{font-size:34px;line-height:36px;max-width:260px}
+  .s-partner__lead{margin-top:0;font-size:19px;line-height:26.6px;letter-spacing:-.01em}
+  .s-partner__hr{margin:58px 0 38px}
+  .s-partner__steps{grid-template-columns:1fr;gap:32px}
+  .s-partner__steps p{max-width:none}
+}
+</style>
+<section id="partner" class="s-partner">
+  <span class="s-partner__rail s-partner__rail--l" aria-hidden="true"></span><span class="s-partner__rail s-partner__rail--r" aria-hidden="true"></span>
+  <div class="container s-partner__in">
+    <p class="s-partner__eyebrow eyebrow"><img src="/assets/partner/dot-ring.svg" alt="" width="14" height="14">Our way of delivering</p>
+    <div class="s-partner__head">
+      <h2>Your Embedded Enterprise Transformation Partner.</h2>
+      <p class="s-partner__lead">We work inside your business with your people, and stay accountable for what we agree to deliver.</p>
+    </div>
+    <hr class="s-partner__hr">
+    <ol class="s-partner__steps">
+    <li><img src="/assets/partner/understand.svg" alt="" width="28" height="28"><h3>Understand the business.</h3><p>We begin with the people doing the work, and how decisions really happen.</p></li>
+    <li><img src="/assets/partner/connect.svg" alt="" width="28" height="28"><h3>Connect what exists.</h3><p>Your ERP, CRM and experienced teams stay. We link what should work together.</p></li>
+    <li><img src="/assets/partner/build.svg" alt="" width="28" height="28"><h3>Build what is missing.</h3><p>Only what the business still needs, beside the systems you already trust.</p></li>
+    <li><img src="/assets/partner/own.svg" alt="" width="28" height="28"><h3>Own the results.</h3><p>We take responsibility for the delivery and results we agree together.</p></li>
+    </ol>
+  </div>
+</section>
+<style>
+.s-reasons{position:relative;overflow:hidden;background:#f7f5fa;padding:140px 0 140px}
+.s-reasons::before,.s-reasons::after{content:"";position:absolute;top:-1px;bottom:-1px;width:1px;background:repeating-linear-gradient(to bottom,rgba(13,10,36,.12) 0 4px,transparent 4px 8px);pointer-events:none}
+.s-reasons::before{left:max(var(--gutter),calc(50% - 544px))}
+.s-reasons::after{right:max(var(--gutter),calc(50% - 544px))}
+.s-reasons .container{position:relative}
+.s-reasons__eyebrow{position:relative;display:block;padding-left:28px;color:#5c339e;margin-bottom:12px}
+.s-reasons__eyebrow::before{content:"";position:absolute;left:-1px;top:50%;width:14px;height:14px;margin-top:-7px;background:url(/assets/reasons/eyebrow-dot.svg) center/contain no-repeat}
+.s-reasons__head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,435px);gap:40px;align-items:start}
+.s-reasons__title{font-size:clamp(38px,5vw,56px);font-weight:400;line-height:1.06;letter-spacing:-.025em;max-width:560px}
+.s-reasons__lede{font-size:clamp(20px,2.2vw,24px);line-height:1.4;letter-spacing:-.01em;color:var(--muted);margin-top:-45px}
+.s-reasons__cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:68px}
+.s-reasons__card{background:#fff;border:1px solid var(--line);padding:32px}
+.s-reasons__who{display:flex;align-items:center;gap:16px}
+.s-reasons__avatar{flex:none;width:64px;height:64px;border-radius:50%;background:linear-gradient(#0d0a26,#330085);color:#fff;font-size:18px;font-weight:500;display:grid;place-items:center}
+.s-reasons__name{font-size:17px;font-weight:600;line-height:27.2px}
+.s-reasons__role{font-size:14px;line-height:22.4px;color:var(--muted)}
+.s-reasons__quote{font-size:clamp(22px,2.4vw,28px);line-height:1.25;letter-spacing:-.015em;margin-top:18px;max-width:440px}
+.s-reasons__chips{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:18px;list-style:none}
+.s-reasons__chips li{border:1px solid var(--line);border-radius:4px;padding:8px 11px;font-size:13px;line-height:16.8px;color:#292647;max-width:100%}
+.s-reasons__foot{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-top:35px}
+.s-reasons__foot p{font-size:16px;line-height:25.6px;color:var(--muted);max-width:560px}
+@media (max-width:820px){
+  .s-reasons{padding:87px 0 88px}
+  .s-reasons__head{grid-template-columns:1fr;gap:18px}
+  .s-reasons__eyebrow{margin-bottom:14px}
+  .s-reasons__title{font-size:34px;line-height:36px;max-width:none}
+  .s-reasons__lede{font-size:19px;line-height:26.6px;letter-spacing:-.01em;margin-top:0}
+  .s-reasons__cards{grid-template-columns:1fr;margin-top:56px}
+  .s-reasons__quote{font-size:22px;line-height:27.5px;letter-spacing:-.015em}
+  .s-reasons__foot{flex-direction:column;align-items:stretch;gap:24px;margin-top:24px}
+  .s-reasons__foot .btn{width:100%}
+}
+</style>
+<section id="reasons" class="s-reasons" aria-labelledby="reasons-title">
+  <div class="container">
+    <span class="eyebrow s-reasons__eyebrow">Reasons to believe</span>
+    <div class="s-reasons__head">
+      <h2 id="reasons-title" class="s-reasons__title">Ambition is easy. Delivering it matters.</h2>
+      <p class="s-reasons__lede">A second-generation manufacturing background meets more than two decades of deep-technology engineering.</p>
+    </div>
+    <div class="s-reasons__cards">
+      <article class="s-reasons__card">
+        <div class="s-reasons__who">
+          <div class="s-reasons__avatar" aria-hidden="true">PG</div>
+          <div><p class="s-reasons__name">Pratik Gadia</p><p class="s-reasons__role">Co-founder · IRR (Incentives, Risk &amp; Relations)</p></div>
+        </div>
+        <blockquote class="s-reasons__quote">“Doesn’t just visit factories. Was raised in one.”</blockquote>
+        <ul class="s-reasons__chips">
+          <li>2nd-generation manufacturer</li>
+          <li>4× industry-average EBITDA at The Yarn Bazaar</li>
+          <li>Shark Tank India</li>
+        </ul>
+      </article>
+      <article class="s-reasons__card">
+        <div class="s-reasons__who">
+          <div class="s-reasons__avatar" aria-hidden="true">NR</div>
+          <div><p class="s-reasons__name">Nagachandra (Naga) Rao</p><p class="s-reasons__role">Co-founder · Engineering &amp; Architecture</p></div>
+        </div>
+        <blockquote class="s-reasons__quote">“From silicon to AI. Two decades engineering at scale.”</blockquote>
+        <ul class="s-reasons__chips">
+          <li>20+ years deep-tech</li>
+          <li>NVIDIA, NXP, Broadcom and Marvell</li>
+          <li>Contributed to ventures later acquired by NVIDIA and HP</li>
+        </ul>
+      </article>
+    </div>
+    <div class="s-reasons__foot">
+      <p>We work selectively, with leaders who want to build this future. We begin by learning how your enterprise actually runs.</p>
+      <a class="btn btn--outline" href="/#contact">Speak with the founders <img src="/assets/reasons/arrow-violet.svg" alt=""></a>
+    </div>
+  </div>
+</section>
+<style>
+.s-questions{position:relative;overflow:hidden;background:#fff;padding:139px 0 132px}
+.s-questions__rings{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;pointer-events:none}
+.s-questions__rings--m{display:none}
+.s-questions__rule{position:absolute;top:0;bottom:0;width:7px;pointer-events:none;
+  background:linear-gradient(var(--ink),var(--ink)) 0 0/7px 3.5px no-repeat,repeating-linear-gradient(to bottom,rgba(13,10,36,.12) 0 4px,transparent 4px 8px) 3px 0/1px 100% no-repeat}
+.s-questions__rule--l{left:calc(max(var(--gutter),50% - 544px) - 3px)}
+.s-questions__rule--r{right:calc(max(var(--gutter),50% - 544px) - 3px)}
+.s-questions .container{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:64px;align-items:start}
+.s-questions__eyebrow{position:relative;display:block;padding-left:28px;color:#5c339e;margin-bottom:12px}
+.s-questions__eyebrow::before{content:"";position:absolute;left:-1px;top:50%;width:14px;height:14px;margin-top:-7px;background:url(/assets/questions/eyebrow-dot.svg) center/contain no-repeat}
+.s-questions__title{font-size:clamp(38px,5vw,56px);font-weight:400;line-height:1.06;letter-spacing:-.025em;max-width:360px}
+.s-questions__lede{font-size:clamp(20px,2.2vw,24px);line-height:1.4;letter-spacing:-.01em;color:var(--muted);margin-top:20px;max-width:442px}
+.s-questions .btn--ink{background:var(--ink);color:#fff;margin-top:27px}
+.s-questions__list{border-bottom:1px solid var(--line)}
+.s-questions__item{border-top:1px solid var(--line)}
+.s-questions__item summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:23px 0;cursor:pointer;list-style:none;font-size:22px;line-height:28.6px;letter-spacing:-.01em}
+.s-questions__item summary::-webkit-details-marker{display:none}
+.s-questions__item summary img{flex:none;width:14px;height:8px;transition:transform .2s}
+.s-questions__item[open] summary img{transform:rotate(180deg)}
+.s-questions__item summary:focus-visible{outline-offset:-2px}
+.s-questions__item p{font-size:16px;line-height:25.6px;color:var(--muted);padding-bottom:23px;margin-top:-7px}
+@media (prefers-reduced-motion:reduce){.s-questions__item summary img{transition:none}}
+@media (max-width:820px){
+  .s-questions{padding:87px 0 32px}
+  .s-questions__rings--d{display:none}
+  .s-questions__rings--m{display:block}
+  .s-questions .container{grid-template-columns:1fr;gap:0}
+  .s-questions__title{font-size:34px;line-height:36px;max-width:none}
+  .s-questions__lede{display:none} /* mobile design omits the lede */
+  .s-questions .btn--ink{margin:32px 0 31px}
+  .s-questions__item summary{font-size:19px;line-height:24.7px}
+  .s-questions__item summary span{flex:1}
+}
+</style>
+<section id="questions" class="s-questions" aria-labelledby="questions-title">
+  <img class="s-questions__rings s-questions__rings--d" src="/assets/questions/rings-desktop.svg" alt="">
+  <img class="s-questions__rings s-questions__rings--m" src="/assets/questions/rings-mobile.svg" alt="">
+  <span class="s-questions__rule s-questions__rule--l" aria-hidden="true"></span>
+  <span class="s-questions__rule s-questions__rule--r" aria-hidden="true"></span>
+  <div class="container">
+    <div class="s-questions__hd">
+      <span class="eyebrow s-questions__eyebrow">Questions</span>
+      <h2 id="questions-title" class="s-questions__title">What a CEO usually wants to know first.</h2>
+      <p class="s-questions__lede">Short, straight answers. Anything else, ask us directly.</p>
+      <a class="btn btn--ink" href="/#contact">Ask us directly <img src="/assets/icon-arrow-right.svg" alt=""></a>
+    </div>
+    <div class="s-questions__list">
+      <details class="s-questions__item" open>
+        <summary><span>Is this another software product?</span><img src="/assets/questions/chevron.svg" alt=""></summary>
+        <p>No. Limitara is an enterprise transformation company. We work inside your business with your people, connect what already works, build what is missing, and stay accountable for the results we agree.</p>
+      </details>
+      <details class="s-questions__item">
+        <summary><span>Do we have to replace our ERP or CRM?</span><img src="/assets/questions/chevron.svg" alt=""></summary>
+        <!-- PLACEHOLDER: needs owner copy -->
+        <p>Not necessarily. We start from the systems you already run and connect them before proposing anything new.</p>
+      </details>
+      <details class="s-questions__item">
+        <summary><span>Who makes the decisions?</span><img src="/assets/questions/chevron.svg" alt=""></summary>
+        <!-- PLACEHOLDER: needs owner copy -->
+        <p>You do. We recommend and build; your leadership decides what goes live and what is changed.</p>
+      </details>
+      <details class="s-questions__item">
+        <summary><span>Where would we start?</span><img src="/assets/questions/chevron.svg" alt=""></summary>
+        <!-- PLACEHOLDER: needs owner copy -->
+        <p>With a conversation. We begin by learning how your enterprise actually runs, then agree where to focus first.</p>
+      </details>
+      <details class="s-questions__item">
+        <summary><span>Is a business that runs itself real today?</span><img src="/assets/questions/chevron.svg" alt=""></summary>
+        <!-- PLACEHOLDER: needs owner copy -->
+        <p>Placeholder answer: to be provided by the Limitara team.</p>
+      </details>
+      <details class="s-questions__item">
+        <summary><span>Do you work with every business?</span><img src="/assets/questions/chevron.svg" alt=""></summary>
+        <!-- PLACEHOLDER: needs owner copy -->
+        <p>No. We work selectively, with leaders who want to build this future.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<style>
+.s-contact{position:relative;overflow:hidden;background:linear-gradient(160deg,#f2edff 0%,#fff5e8 50%,#ffedf2 100%);padding:139px 0 150px}
+.s-contact__rings{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;pointer-events:none}
+.s-contact__rings--m{display:none}
+.s-contact__rule{position:absolute;top:0;bottom:0;width:7px;pointer-events:none;
+  background:linear-gradient(var(--ink),var(--ink)) 0 0/7px 3.5px no-repeat,repeating-linear-gradient(to bottom,rgba(13,10,36,.12) 0 4px,transparent 4px 8px) 3px 0/1px 100% no-repeat}
+.s-contact__rule--l{left:calc(max(var(--gutter),50% - 544px) - 3px)}
+.s-contact__rule--r{right:calc(max(var(--gutter),50% - 544px) - 3px)}
+.s-contact .container{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,514px);gap:64px;align-items:start}
+.s-contact__eyebrow{position:relative;display:block;padding-left:28px;color:#5c339e;margin-bottom:12px}
+.s-contact__eyebrow::before{content:"";position:absolute;left:-1px;top:50%;width:14px;height:14px;margin-top:-7px;background:url(/assets/contact/eyebrow-dot.svg) center/contain no-repeat}
+.s-contact__title{font-size:clamp(38px,5vw,56px);font-weight:400;line-height:1.06;letter-spacing:-.025em;max-width:480px}
+.s-contact__title em{font-style:normal;color:var(--violet)}
+.s-contact__q{font-size:clamp(19px,2vw,23px);line-height:1.4;color:#292647;margin-top:30px;max-width:505px}
+.s-contact__sub{font-size:17px;line-height:27.2px;color:var(--muted);margin-top:43px;max-width:465px}
+.s-contact__card{background:#fff;border:1px solid var(--line);padding:36px;margin-top:1px}
+.s-contact__grid{display:grid;grid-template-columns:1fr 1fr;gap:17px 16px}
+.s-contact__field{display:flex;flex-direction:column;gap:4px}
+.s-contact__field--wide{grid-column:1/-1}
+.s-contact__field label{font-size:14px;font-weight:500;line-height:22.4px;color:#292647}
+.s-contact__field input,.s-contact__field textarea{width:100%;height:48px;padding:0 14px;background:#fff;border:1px solid rgba(13,10,36,.25);border-radius:4px;font-size:16px;color:var(--ink)}
+.s-contact__field textarea{height:110px;padding:12px 14px;resize:vertical}
+.s-contact__field input:focus-visible,.s-contact__field textarea:focus-visible{outline:2px solid var(--violet);outline-offset:0;border-color:var(--violet)}
+.s-contact__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.s-contact__note{font-size:13.5px;line-height:21.6px;color:#7d7a99;margin-top:26px}
+.s-contact__card .btn{margin-top:16px}
+.s-contact__card .btn[disabled]{opacity:.7;cursor:default}
+.s-contact__status{font-size:14px;line-height:22px;margin-top:12px;min-height:0}
+.s-contact__status.ok{color:#1a6b3a}
+.s-contact__status.err{color:#b3261e}
+.s-contact__status a{color:inherit}
+@media (max-width:820px){
+  .s-contact{padding:87px 0 88px}
+  .s-contact__rings--d{display:none}
+  .s-contact__rings--m{display:block}
+  .s-contact .container{grid-template-columns:1fr;gap:0}
+  .s-contact__title{font-size:34px;line-height:36px;max-width:none}
+  .s-contact__q{font-size:19px;line-height:26.6px;margin-top:28px}
+  .s-contact__sub{margin-top:12px}
+  .s-contact__card{padding:22px 22px 22px;margin-top:32px}
+  .s-contact__grid{grid-template-columns:1fr}
+  .s-contact__card .btn{width:100%}
+}
+</style>
+<section id="contact" class="s-contact" aria-labelledby="contact-title">
+  <img class="s-contact__rings s-contact__rings--d" src="/assets/contact/rings-desktop.svg" alt="">
+  <img class="s-contact__rings s-contact__rings--m" src="/assets/contact/rings-mobile.svg" alt="">
+  <span class="s-contact__rule s-contact__rule--l" aria-hidden="true"></span>
+  <span class="s-contact__rule s-contact__rule--r" aria-hidden="true"></span>
+  <div class="container">
+    <div>
+      <span class="eyebrow s-contact__eyebrow">Explore a Partnership</span>
+      <h2 id="contact-title" class="s-contact__title">You have already built an extraordinary business. <em>Imagine what it could now become.</em></h2>
+      <p class="s-contact__q">A year from now, will AI still be a conversation, or a visible change in how your business runs?</p>
+      <p class="s-contact__sub">Tell us a little about your business and what caught your attention. The first step is a conversation with you.</p>
+    </div>
+    <form id="contactForm" class="s-contact__card" novalidate>
+      <div class="s-contact__grid">
+        <div class="s-contact__field"><label for="cf-name">Full name</label><input id="cf-name" name="name" type="text" autocomplete="name" required></div>
+        <div class="s-contact__field"><label for="cf-company">Company</label><input id="cf-company" name="company" type="text" autocomplete="organization" required></div>
+        <div class="s-contact__field"><label for="cf-role">Role or designation</label><input id="cf-role" name="role" type="text" autocomplete="organization-title" required></div>
+        <div class="s-contact__field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="s-contact__field s-contact__field--wide"><label for="cf-message">What caught your attention? (optional)</label><textarea id="cf-message" name="message"></textarea></div>
+      </div>
+      <div class="s-contact__hp" aria-hidden="true"><label>Leave empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+      <p class="s-contact__note">By sending, you agree that Limitara may use these details to respond to your enquiry.</p>
+      <button class="btn btn--violet" type="submit">Start the conversation <img src="/assets/icon-arrow-right.svg" alt=""></button>
+      <div class="s-contact__status" role="status" aria-live="polite" id="cfStatus"></div>
+    </form>
+  </div>
+</section>
+<script>
+(function(){
+  // Static site: submissions are relayed to email by FormSubmit. Swap providers by changing FORM_ENDPOINT.
+  var TO='foundingteam@limitless-enterprise.ai';
+  var FORM_ENDPOINT='https://formsubmit.co/ajax/'+TO;
+  var form=document.getElementById('contactForm');
+  if(!form)return;
+  var btn=form.querySelector('button[type=submit]');
+  var status=document.getElementById('cfStatus');
+  var labelHTML=btn.innerHTML;
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    if(!form.reportValidity())return;
+    var data=Object.fromEntries(new FormData(form).entries());
+    if(data._honey)return;                       // honeypot: silently drop bots
+    delete data._honey;
+    btn.disabled=true;btn.textContent='Sending…';
+    status.textContent='';status.className='s-contact__status';
+    try{
+      var res=await fetch(FORM_ENDPOINT,{
+        method:'POST',
+        headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify(Object.assign({},data,{
+          _subject:'Partnership enquiry — '+(data.company||'unknown company'),
+          _template:'table',
+          _captcha:'false'}))
+      });
+      var out=await res.json().catch(function(){return {}});
+      if(!res.ok||out.success===false||out.success==='false')throw new Error(out.message||('HTTP '+res.status));
+      btn.textContent='✓ We’ll be in touch.';
+      status.className='s-contact__status ok';
+      status.textContent='Thanks — your details are on their way to our founding team.';
+      form.reset();
+      setTimeout(function(){btn.innerHTML=labelHTML;btn.disabled=false},5000);
+    }catch(err){
+      // Never report success we did not get; hand the visitor a pre-filled way through.
+      btn.innerHTML=labelHTML;btn.disabled=false;
+      var subject=encodeURIComponent('Partnership enquiry — '+(data.company||''));
+      var body=encodeURIComponent('Name: '+(data.name||'')+'\nCompany: '+(data.company||'')+'\nEmail: '+(data.email||'')+'\nRole: '+(data.role||'')+'\n\n'+(data.message||''));
+      status.className='s-contact__status err';
+      status.innerHTML='That didn’t send. <a href="mailto:'+TO+'?subject='+subject+'&body='+body+'">Email us directly</a> — your details are already filled in.';
+    }
+  });
+})();
+</script>
 </main>
-<!-- PART:footer -->
+<style>
+.s-footer{background:#fff;border-top:1px solid var(--line);padding:65px 0 28px}
+.s-footer__grid{display:grid;grid-template-columns:minmax(0,1.96fr) repeat(3,minmax(0,1fr));gap:24px}
+.s-footer__logo{display:block;width:115.7px;margin-top:5px}
+.s-footer__logo img{width:115.7px;height:36px}
+.s-footer__about{font-size:15px;line-height:24px;color:var(--muted);margin-top:21px;max-width:325px}
+.s-footer__h{font-size:13px;font-weight:500;line-height:15.6px;letter-spacing:.12em;text-transform:uppercase;color:#7d7a99;margin-bottom:20px}
+.s-footer ul{list-style:none}
+.s-footer li+li{margin-top:11px}
+.s-footer li a{font-size:15px;line-height:18px;color:var(--muted);text-decoration:none}
+.s-footer li a:hover{color:var(--violet)}
+.s-footer__bar{display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:70px;padding-top:20px;font-size:13px;line-height:20.8px;color:#7d7a99}
+@media (max-width:820px){
+  .s-footer{padding:70px 0 96px}
+  .s-footer__grid{grid-template-columns:1fr;gap:0}
+  .s-footer__logo{margin-top:0}
+  .s-footer__col{margin-top:48px}
+  .s-footer__col+.s-footer__col{margin-top:38px}
+  .s-footer__bar{flex-direction:column;gap:10px;margin-top:70px}
+}
+</style>
+<footer class="s-footer">
+  <div class="container">
+    <div class="s-footer__grid">
+      <div>
+        <a class="s-footer__logo" href="/" aria-label="Limitara home"><img src="/assets/limitara-logo.svg" alt="Limitara"></a>
+        <p class="s-footer__about">An enterprise transformation company making established businesses increasingly autonomous.</p>
+      </div>
+      <nav class="s-footer__col" aria-label="Explore">
+        <p class="s-footer__h">Explore</p>
+        <ul>
+          <li><a href="/future/">The Future</a></li>
+          <li><a href="/#order">How it works</a></li>
+          <li><a href="/#reasons">Why Limitara</a></li>
+        </ul>
+      </nav>
+      <nav class="s-footer__col" aria-label="The story">
+        <p class="s-footer__h">The story</p>
+        <ul>
+          <li><a href="/#order">One order, minute by minute</a></li>
+          <li><a href="/#answer">Your whole business</a></li>
+          <li><a href="/#partner">How we deliver</a></li>
+          <li><a href="/#questions">Questions</a></li>
+        </ul>
+      </nav>
+      <nav class="s-footer__col" aria-label="Contact">
+        <p class="s-footer__h">Contact</p>
+        <ul>
+          <li><a href="/#contact">Explore a Partnership</a></li>
+          <!-- PLACEHOLDER: needs privacy page (no Privacy link in Figma footer or old site) -->
+        </ul>
+      </nav>
+    </div>
+    <div class="s-footer__bar">
+      <span>© 2026 Limitara. All rights reserved.</span>
+      <span>Limitless isn’t where you get to. It’s where you begin.</span>
+    </div>
+  </div>
+</footer>
 
 </body>
 </html>
