@@ -99,7 +99,7 @@ class SiteTest(unittest.TestCase):
     def test_home_sections_in_order(self):
         _, page = load('/')
         self.assertEqual([a.get('id') for a in page.all('section')],
-                         ['top', 'how', 'what', 'reasons', 'ambition', 'partner', 'contact'])
+                         ['top', 'scattered', 'how', 'what', 'reasons', 'ambition', 'partner', 'contact'])
 
     def test_home_images_sized(self):
         # width/height on every image so the page does not jump while the illustrations load
@@ -107,6 +107,25 @@ class SiteTest(unittest.TestCase):
         for img in page.all('img'):
             self.assertRegex(img.get('width', ''), r'^\d+$', img.get('src'))
             self.assertRegex(img.get('height', ''), r'^\d+$', img.get('src'))
+
+    def test_home_scattered_story(self):
+        # Nivedita's pinned parallax story sits between the hero and "How it works"
+        text, page = load('/')
+        section = text[text.index('<section id="scattered"'):text.index('<section id="how"')]
+        self.assertEqual(re.findall(r'<h2 class="line l[13]"[^>]*><span>(.*?)</span></h2>', section),
+                         ['From scattered information', 'To <b>Coordinated Action</b>'])
+        self.assertEqual([i.get('src') for i in page.all('img') if '/scatter/' in i.get('src', '')],
+                         ['/assets/home/scatter/rush.jpg'])
+        # the five sheets are CSS masks built by the script, so check the files it names
+        self.assertEqual(re.findall(r'url\((/assets/home/scatter/[^)]+)\)', section),
+                         ['/assets/home/scatter/p${i}.png'])
+        self.assertEqual(len(re.findall(r'(?m)^const SHEETS=\[(?:\[[^\]]+\],?){5}\];$', section)), 1)
+        for i in range(5):
+            self.assertTrue((ROOT / f'assets/home/scatter/p{i}.png').is_file(), i)
+        # the weight the story's headline is set in must be loaded
+        fonts = [a['href'] for a in page.all('link') if 'fonts.googleapis.com/css2' in a.get('href', '')]
+        self.assertEqual(len(fonts), 1)
+        self.assertRegex(fonts[0], r'family=Fira\+Sans:ital,wght@0,300;')
 
     def test_home_film_plays_inline(self):
         # "Watch the Vision" plays the short film inside the hero; it must not load until asked
