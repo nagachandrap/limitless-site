@@ -108,6 +108,20 @@ class SiteTest(unittest.TestCase):
             self.assertRegex(img.get('width', ''), r'^\d+$', img.get('src'))
             self.assertRegex(img.get('height', ''), r'^\d+$', img.get('src'))
 
+    def test_home_film_plays_inline(self):
+        # "Watch the Vision" plays the short film inside the hero; it must not load until asked
+        _, page = load('/')
+        videos = page.all('video')
+        self.assertEqual(len(videos), 1)
+        v = videos[0]
+        self.assertEqual(v.get('src'), '/assets/home/vision-short.mp4')
+        self.assertEqual(v.get('preload'), 'none')
+        self.assertIn('controls', v)
+        self.assertIn('playsinline', v)
+        self.assertNotIn('autoplay', v)
+        openers = [a for a in page.all('a') if 'data-film-open' in a]
+        self.assertEqual([a.get('href') for a in openers], ['/assets/home/vision-short.mp4'])
+
     def test_vision_film(self):
         videos = load('/future/')[1].all('video')
         self.assertEqual(len(videos), 1)
