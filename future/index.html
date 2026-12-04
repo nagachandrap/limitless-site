@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Future — Limitara</title>
+<meta name="description" content="Limitara makes established businesses increasingly autonomous: able to think ahead and act on their own, while your people decide.">
+<link rel="canonical" href="https://limitara.ai/future/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://limitara.ai/future/">
+<meta property="og:title" content="The Future — Limitara">
+<meta property="og:description" content="A business that runs itself. Grows itself. And brings out the extraordinary in people.">
+<link rel="icon" href="/assets/limitara-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<div class="ann" role="note">
+  <div class="ann__inner">
+    <span class="ann__tag">NEW</span>
+    <span>We’re now a NVIDIA Startup!</span>
+    <img class="ann__badge" src="/assets/nvidia-inception.png" alt="NVIDIA Inception program member">
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__logo" href="/" aria-label="Limitara home"><img src="/assets/limitara-logo.svg" alt="Limitara — How Business Runs Next" width="116" height="36"></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/future/" aria-current="page">The Future</a>
+      <a href="/#how">How it works</a>
+      <a href="/#reasons">Why Limitara</a>
+      <a class="btn btn--violet" href="/#contact">Explore a Partnership <img src="/assets/icon-arrow-right.svg" alt=""></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<style>
+.s-future-sec{position:relative;overflow:hidden;--g:rgba(13,10,36,.12)}
+.s-future-sec--dark{--g:rgba(255,255,255,.14);color:#fff}
+/* dashed Figma column guides at the content edges */
+.s-future-sec::before{content:"";position:absolute;top:0;bottom:0;left:max(var(--gutter),calc(50% - 544px));right:max(var(--gutter),calc(50% - 544px));border:dashed var(--g);border-width:0 1px;pointer-events:none}
+.s-future-sec>.container{position:relative}
+.s-future-eb{display:flex;align-items:center;gap:17px;font-size:14px;line-height:1.2;letter-spacing:.02em;text-transform:uppercase;color:#5c339f;margin-bottom:10px}
+.s-future-eb::before{content:"";flex:none;width:9px;height:9px;margin-left:2px;border-radius:50%;background:linear-gradient(0deg,#ffbe00,#ff3366 55%,#330099);-webkit-mask:radial-gradient(circle,transparent 1.6px,#000 1.9px);mask:radial-gradient(circle,transparent 1.6px,#000 1.9px)}
+.s-future-sec--dark .s-future-eb{color:var(--gold)}
+.s-future-h2{font-size:clamp(40px,3.9vw,56px);font-weight:400;line-height:1.057}
+.s-future-lede{font-size:17px;line-height:1.6;color:var(--muted)}
+.s-future-sec .dbr{display:inline}
+.s-future-btns{display:flex;gap:24px}
+.s-future-sec .btn{font-weight:400}
+.s-future-sec .btn:hover{filter:none;opacity:.9}
+
+/* hero */
+.s-future-hero{background:var(--hero-grad) ,#330099;background:linear-gradient(176deg,#160659 0%,#2a0a9a 30%,#330099 50%,#5c339f 75%,#7d4fd8 100%);background-image:url(/assets/future/hero-rings.svg),linear-gradient(170deg,#160659 0%,#2a0a9a 30%,#330099 50%,#5c339f 75%,#7d4fd8 100%);background-repeat:no-repeat;background-position:right top,0 0;background-size:1440px auto,cover}
+.s-future-hero .container{display:grid;grid-template-columns:1fr minmax(0,471px);gap:48px;align-items:center;padding-top:100px;padding-bottom:81px}
+.s-future-hero h1{font-size:clamp(48px,5.3vw,76px);font-weight:400;line-height:1.025;margin:10px 0 36px}
+.s-future-hook{font-size:23px;line-height:1.444;color:#e7e1ff;max-width:600px;margin-bottom:48px}
+.s-future-hook span{color:#fff}
+.s-future-film{background:#0e0b26;border:1px solid rgba(255,255,255,.22);padding:18px 0 0}
+.s-future-film__tag{font-size:12px;line-height:14.4px;color:#ffd766;letter-spacing:.02em;padding:0 20px 12px}
+.s-future-film__stage{position:relative}
+.s-future-film video{width:100%;aspect-ratio:16/9;background:#0e0b26;object-fit:cover}
+.s-future-play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:var(--amber);cursor:pointer;display:grid;place-items:center}
+.s-future-play::after{content:"";width:0;height:0;margin-left:5px;border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent #0c0a24}
+.s-future-play[hidden]{display:none}
+.s-future-film__cap{font-size:15px;line-height:18px;padding:12px 20px 16px}
+
+/* revelation */
+.s-future-rev{background:#f7f6fb url(/assets/future/revelation-rings.svg) no-repeat right top;padding:139px 0 140px}
+.s-future-rev .s-future-lede{margin-top:34px;max-width:530px}
+.s-future-evd{display:grid;grid-template-columns:361px 1fr;margin-top:82px;background:#fff;border:1px solid var(--line)}
+.s-future-evd__k{background:#0e0b26;color:#fff;padding:44px 40px 0}
+.s-future-evd__k b{display:inline-block;background:var(--amber);color:var(--ink);font-size:11.5px;font-weight:700;line-height:22px;padding:0 8px;border-radius:2px}
+.s-future-evd__k p{font-size:30px;line-height:36px;margin-top:16px;max-width:290px}
+.s-future-evd__v{padding:30px 40px 28px 40px}
+.s-future-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.s-future-stats strong{display:block;font-size:64px;font-weight:400;line-height:76.8px;color:var(--violet)}
+.s-future-stats span{font-size:15px;line-height:18px;color:#2a2747}
+.s-future-src{font-size:13.5px;line-height:21.5px;color:#7e7a98;margin-top:17px}
+.s-future-src a{color:var(--violet);text-decoration:none}
+
+/* outcomes */
+.s-future-out{background:#fff;padding:134px 0 0}
+.s-future-out .s-future-eb{margin-bottom:50px}
+.s-future-row{display:grid;grid-template-columns:650px 1fr;border-top:1px solid var(--line);padding:12px 0 50px}
+.s-future-row:last-of-type{border-bottom:1px solid var(--line)}
+.s-future-row small{display:block;font-size:14px;line-height:16.8px;color:#5c339f;margin-bottom:2px}
+.s-future-row h3{font-size:48px;font-weight:400;line-height:50px}
+.s-future-row h3 em{font-style:normal;color:#ff3366}
+.s-future-row p{font-size:16.5px;line-height:1.2;color:var(--muted);margin-top:14px;max-width:420px}
+.s-future-rv{background:#fff;padding:78px 0 166px}
+.s-future-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.s-future-card{background:#fff;border:1px solid var(--line);padding:37px 34px 34px;display:flex;flex-direction:column}
+.s-future-card__top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0}
+.s-future-card__top small{font-size:13px;line-height:15.6px;color:#5c339f;letter-spacing:.02em}
+.s-future-chip{font-size:12px;line-height:14.4px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:3px 11px}
+.s-future-card h3{font-size:28px;font-weight:400;line-height:1.19;margin:9px 0 30px;max-width:300px}
+.s-future-calc{display:grid;grid-template-columns:1fr 14px 1.1fr 14px 1.5fr;gap:14px;align-items:stretch;margin-top:auto}
+.s-future-calc .arr{align-self:center;font-size:15px;line-height:1;color:var(--violet);text-align:center}
+.s-future-box{background:#f7f6fb;padding:15px 15px 14px;display:flex;flex-direction:column;min-height:109px}
+.s-future-box small{font-size:11.5px;line-height:13.8px;color:#7e7a98;text-transform:uppercase}
+.s-future-box strong{font-size:20px;font-weight:400;line-height:24px;color:var(--ink);margin-top:auto;padding-top:10px;white-space:nowrap}
+.s-future-box--res{background:#0e0b26}
+.s-future-box--res small{color:#a9a3c9}
+.s-future-box--res strong{font-size:24px;line-height:28.8px;color:#ffbe00}
+.s-future-link{display:inline-flex;gap:14px;align-items:center;margin-top:30px;color:var(--violet);font-size:15.5px;line-height:18.6px;text-decoration:none;padding-bottom:9px;border-bottom:1px solid var(--violet)}
+
+/* human advantage */
+.s-future-human{background:url(/assets/future/human-rings.svg) no-repeat 0 0,linear-gradient(170deg,#f2eeff 0%,#fff6e8 42%,#ffeef3 70%,#eef2ff 100%);padding:139px 0 150px}
+.s-future-human .head{display:grid;grid-template-columns:650px 1fr;align-items:start}
+.s-future-human .s-future-lede{margin-top:20px;max-width:420px}
+.s-future-compare{display:grid;grid-template-columns:1fr 1fr;margin-top:70px;border:1px solid var(--line);background:#fff}
+.s-future-compare>div{padding:39px 41px 41px}
+.s-future-compare>div+div{background:linear-gradient(180deg,#f2eeff 0%,#fff 60%);border-left:1px solid var(--line)}
+.s-future-compare h3{font-size:15px;font-weight:700;line-height:18px;color:#7e7a98;margin-bottom:14px;letter-spacing:.02em}
+.s-future-compare>div+div h3{color:var(--violet)}
+.s-future-compare li{list-style:none;font-size:30px;line-height:36px;color:var(--ink);padding:14px 0;border-bottom:1px solid var(--line)}
+.s-future-compare>div:first-child li{color:#7e7a98}
+.s-future-safe{display:flex;gap:14px;align-items:flex-start;margin-top:26px;font-size:15.5px;line-height:24.9px;color:#2a2747;max-width:660px}
+.s-future-safe img{flex:none;margin-top:1px}
+
+/* invitation */
+.s-future-inv{background:url(/assets/future/invitation-rings.svg) no-repeat right top,linear-gradient(170deg,#160659 0%,#2a0a9a 30%,#330099 50%,#5c339f 75%,#7d4fd8 100%);padding:139px 0 167px}
+.s-future-inv .container{display:grid;grid-template-columns:1fr 427px;gap:0 40px;align-items:start}
+.s-future-inv .s-future-h2{max-width:570px}
+.s-future-inv .sub{font-size:24px;line-height:1.39;color:#dcd5fa;margin-top:22px;max-width:580px}
+.s-future-idm{margin-top:187px;border-left:2px solid #ffbe00;padding-left:21px}
+.s-future-idm p:first-child{font-size:24px;line-height:32.2px}
+.s-future-idm p:first-child b{font-weight:700}
+.s-future-idm .small{font-size:15px;line-height:24px;color:#cfc4ff;margin:17px 0 24px}
+
+@media (max-width:1100px){
+  .s-future-row,.s-future-human .head{grid-template-columns:1fr 1fr;gap:0 32px}
+}
+@media (max-width:820px){
+  .s-future-sec::before{display:none}
+  .s-future-sec .dbr{display:none}
+  .s-future-eb{margin-bottom:8px}
+  .s-future-btns{flex-direction:column;gap:12px}
+  .s-future-btns .btn{width:100%}
+  .s-future-h2{font-size:34px;line-height:1.2}
+  .s-future-hero{background-size:900px auto,cover}
+  .s-future-hero .container{grid-template-columns:minmax(0,1fr);gap:48px;padding-top:55px;padding-bottom:56px}
+  .s-future-hero h1{font-size:40px;line-height:1.2;margin:10px 0 32px}
+  .s-future-hook{font-size:18px;line-height:1.45;margin-bottom:32px}
+  .s-future-play{width:64px;height:64px;margin:-32px 0 0 -32px}
+  .s-future-play::after{border-width:10px 0 10px 16px;margin-left:4px}
+  .s-future-rev{padding:90px 0 90px;background-size:420px auto}
+  .s-future-rev .s-future-lede{margin-top:28px}
+  .s-future-evd{grid-template-columns:minmax(0,1fr);margin-top:60px}
+  .s-future-evd__k{padding:28px 24px 28px}
+  .s-future-evd__k p{font-size:22px;line-height:26.4px;max-width:none}
+  .s-future-evd__v{padding:30px 24px 28px}
+  .s-future-stats{grid-template-columns:minmax(0,1fr);gap:0}
+  .s-future-stats strong{font-size:44px;line-height:52.8px}
+  .s-future-stats div+div{margin-top:12px}
+  .s-future-stats div:last-child{padding-bottom:14px}
+  .s-future-src{line-height:21.8px}
+  .s-future-out{padding:85px 0 0}
+  .s-future-row{grid-template-columns:minmax(0,1fr);padding:12px 0 36px}
+  .s-future-row h3{font-size:30px;line-height:36px;margin-top:4px}
+  .s-future-row p{margin-top:16px}
+  .s-future-rv{padding:46px 0 80px}
+  .s-future-cards{grid-template-columns:1fr}
+  .s-future-card{padding:30px 24px 24px}
+  .s-future-card__top{flex-direction:column;gap:14px}
+  .s-future-card__top .s-future-chip{order:2;align-self:flex-start}
+  .s-future-card h3{font-size:22px;line-height:26.4px;margin:12px 0 18px}
+  .s-future-calc{grid-template-columns:minmax(0,1fr);gap:8px}
+  .s-future-calc .arr{transform:rotate(90deg)}
+  .s-future-calc .arr{margin:0}
+  .s-future-box{min-height:77px}
+  .s-future-human{padding:86px 0 90px;background-size:300px auto,cover}
+  .s-future-human .head{grid-template-columns:1fr}
+  .s-future-human .s-future-lede{margin-top:24px}
+  .s-future-compare{grid-template-columns:minmax(0,1fr);margin-top:60px}
+  .s-future-compare>div{padding:24px}
+  .s-future-compare>div+div{border-left:0;border-top:1px solid var(--line)}
+  .s-future-compare li{font-size:22px;line-height:26.4px;padding:13px 0 12px}
+  .s-future-inv{padding:90px 0 80px;background-size:420px auto,cover}
+  .s-future-inv .container{grid-template-columns:1fr}
+  .s-future-inv .sub{font-size:19px;line-height:1.2}
+  .s-future-idm{margin-top:48px;padding-left:22px}
+  .s-future-idm p:first-child{font-size:20px;line-height:27px}
+  .s-future-idm .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.s-future-sec *{transition:none!important}}
+</style>
+
+<section id="future-hero" class="s-future-sec s-future-sec--dark s-future-hero">
+  <div class="container">
+    <div>
+      <p class="s-future-eb" style="color:#fff">The Future</p>
+      <h1>The Next<br>Impossible<br class="dbr"> Thing.</h1>
+      <p class="s-future-hook">Businesses taught cars to drive themselves,<br class="dbr"> rockets to land themselves and factories to<br class="dbr"> operate with increasing independence. <span>Now<br class="dbr"> imagine that same leap inside the business itself.</span></p>
+      <div class="s-future-btns">
+        <button type="button" class="btn btn--amber" id="watch-vision">Watch the Vision <img src="/assets/icon-arrow-right.svg" alt="" style="filter:invert(1)"></button>
+        <a class="btn btn--ghost" href="/#contact">Explore a Partnership</a>
+      </div>
+    </div>
+    <div class="s-future-film" id="vision-card">
+      <p class="s-future-film__tag">THE VISION FILM</p>
+      <div class="s-future-film__stage">
+        <video id="vision-film" src="/future/media/vision-film.mp4" poster="/future/media/vision-film-poster.jpg" preload="none" controls playsinline aria-label="Limitara vision film"></video>
+        <button type="button" class="s-future-play" id="vision-play" aria-label="Play the vision film"></button>
+      </div>
+      <p class="s-future-film__cap">How Business Runs Next.</p>
+    </div>
+  </div>
+</section>
+
+<section id="future-revelation" class="s-future-sec s-future-rev" aria-labelledby="future-rev-h">
+  <div class="container">
+    <p class="s-future-eb">The Revelation</p>
+    <h2 class="s-future-h2" id="future-rev-h">The world is learning to<br class="dbr"> run itself. So why haven’t<br class="dbr"> we taught businesses<br class="dbr"> to run themselves?</h2>
+    <p class="s-future-lede">A different future is possible: one where the business has a clearer view of itself, notices change earlier and helps its people act before small problems become big ones.</p>
+    <div class="s-future-evd">
+      <div class="s-future-evd__k"><b>VERIFIED INDUSTRY MOMENT</b><p>The extraordinary is already becoming real.</p></div>
+      <div class="s-future-evd__v">
+        <div class="s-future-stats">
+          <div><strong>14%</strong><span>higher productivity</span></div>
+          <div><strong>78%</strong><span>shorter lead times</span></div>
+          <div><strong>33%</strong><span>faster time-to-market</span></div>
+        </div>
+        <p class="s-future-src">Siemens’ Nanjing factory, versus its 2022 baseline, following a broad digital transformation involving automation, digital twins and AI. Source: World Economic Forum Global Lighthouse Network (January 2026). A Siemens industrial transformation, not a Limitara project.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="future-outcomes" class="s-future-sec s-future-out" aria-labelledby="future-out-h">
+  <div class="container">
+    <h2 class="s-future-eb" id="future-out-h" style="font-weight:400">The Three Outcomes</h2>
+    <div class="s-future-row"><div><small>01</small><h3>A business that runs itself.</h3></div><p>Less dependence on constant chasing, reporting and coordination.</p></div>
+    <div class="s-future-row"><div><small>02</small><h3>Grows itself.</h3></div><p>More opportunities spotted and pursued with people in control.</p></div>
+    <div class="s-future-row"><div><small>03</small><h3>And brings out the <em>extraordinary</em> in everyone.</h3></div><p>The business’s knowledge becomes a force multiplier for its teams.</p></div>
+  </div>
+</section>
+
+<section id="future-reveals" class="s-future-sec s-future-rv" aria-label="Illustrative examples">
+  <div class="container">
+    <div class="s-future-cards">
+      <article class="s-future-card">
+        <div class="s-future-card__top"><small>REVEAL 1</small><span class="s-future-chip">Illustrative example</span></div>
+        <h3>Grow more from<br class="dbr"> the capacity you<br class="dbr"> already own.</h3>
+        <div class="s-future-calc">
+          <div class="s-future-box"><small>Annual<br class="dbr"> sales</small><strong>₹400 Cr</strong></div><span class="arr" aria-hidden="true">→</span>
+          <div class="s-future-box"><small>More<br class="dbr"> saleable<br class="dbr"> output</small><strong>+2–4%</strong></div><span class="arr" aria-hidden="true">→</span>
+          <div class="s-future-box s-future-box--res"><small>Potential<br class="dbr"> additional<br class="dbr"> annual sales</small><strong>₹8–16 Cr</strong></div>
+        </div>
+      </article>
+      <article class="s-future-card">
+        <div class="s-future-card__top"><small>REVEAL 2</small><span class="s-future-chip">Illustrative example</span></div>
+        <h3>And what if you keep<br class="dbr"> more of what you<br class="dbr"> already produce?</h3>
+        <div class="s-future-calc">
+          <div class="s-future-box"><small>Annual raw<br class="dbr"> material<br class="dbr"> spend</small><strong>₹240 Cr</strong></div><span class="arr" aria-hidden="true">→</span>
+          <div class="s-future-box"><small>Wastage<br class="dbr"> improves</small><strong>5% → 4%</strong></div><span class="arr" aria-hidden="true">→</span>
+          <div class="s-future-box s-future-box--res"><small>Gross material<br class="dbr"> value<br class="dbr"> potentially<br class="dbr"> preserved</small><strong>₹2.4 Cr</strong></div>
+        </div>
+      </article>
+    </div>
+    <a class="s-future-link" href="/#how">See how it works <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section id="future-human" class="s-future-sec s-future-human" aria-labelledby="future-human-h">
+  <div class="container">
+    <div class="head">
+      <div>
+        <p class="s-future-eb">Human Advantage</p>
+        <h2 class="s-future-h2" id="future-human-h">More capable people. A<br class="dbr"> more capable business.</h2>
+      </div>
+      <p class="s-future-lede">The aim is not to remove people from the enterprise. It is to give them the context, time and tools to focus on judgment, relationships, creativity and what matters most.</p>
+    </div>
+    <div class="s-future-compare">
+      <div><h3>LESS TIME ON</h3><ul><li>Constant chasing</li><li>Reporting</li><li>Coordination</li></ul></div>
+      <div><h3>MORE TIME FOR</h3><ul><li>Judgment</li><li>Relationships</li><li>Creativity</li><li>What matters most</li></ul></div>
+    </div>
+    <p class="s-future-safe"><img src="/assets/future/shield.svg" alt="" width="22" height="22"><span>People stay responsible. Consequential actions wait for the right person’s approval, with safeguards designed together with your team.</span></p>
+  </div>
+</section>
+
+<section id="future-invitation" class="s-future-sec s-future-sec--dark s-future-inv" aria-labelledby="future-inv-h">
+  <div class="container">
+    <div>
+      <p class="s-future-eb">The Invitation</p>
+      <h2 class="s-future-h2" id="future-inv-h">The next extraordinary achievement could be your own company.</h2>
+      <p class="sub">You built the enterprise of today. What would it take to build its next generation?</p>
+    </div>
+    <div class="s-future-idm">
+      <p>Everyone is talking about AI. <b>Let your business be the proof.</b></p>
+      <p class="small">Adopting AI is an announcement. Transforming your business is an achievement.</p>
+      <a class="btn btn--amber" href="/#contact">Explore a Partnership <img src="/assets/icon-arrow-right.svg" alt="" style="filter:invert(1)"></a>
+    </div>
+  </div>
+</section>
+
+<script>(function(){
+  var v=document.getElementById('vision-film'),p=document.getElementById('vision-play'),w=document.getElementById('watch-vision'),c=document.getElementById('vision-card');
+  if(!v)return;
+  function go(){var r=v.play();if(r&&r.catch)r.catch(function(){});}
+  p.addEventListener('click',go);
+  w.addEventListener('click',function(){c.scrollIntoView({behavior:'smooth',block:'center'});go();});
+  v.addEventListener('play',function(){p.hidden=true;});
+  v.addEventListener('pause',function(){if(v.currentTime===0)p.hidden=false;});
+})();</script>
+</main>
+<style>
+.s-footer{background:#fff;border-top:1px solid var(--line);padding:65px 0 28px}
+.s-footer__grid{display:grid;grid-template-columns:minmax(0,1.96fr) repeat(3,minmax(0,1fr));gap:24px}
+.s-footer__logo{display:block;width:115.7px;margin-top:5px}
+.s-footer__logo img{width:115.7px;height:36px}
+.s-footer__about{font-size:15px;line-height:24px;color:var(--muted);margin-top:21px;max-width:325px}
+.s-footer__h{font-size:13px;font-weight:500;line-height:15.6px;letter-spacing:.12em;text-transform:uppercase;color:#7d7a99;margin-bottom:20px}
+.s-footer ul{list-style:none}
+.s-footer li+li{margin-top:11px}
+.s-footer li a{font-size:15px;line-height:18px;color:var(--muted);text-decoration:none}
+.s-footer li a:hover{color:var(--violet)}
+.s-footer__bar{display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:70px;padding-top:20px;font-size:13px;line-height:20.8px;color:#7d7a99}
+@media (max-width:820px){
+  .s-footer{padding:70px 0 96px}
+  .s-footer__grid{grid-template-columns:1fr;gap:0}
+  .s-footer__logo{margin-top:0}
+  .s-footer__col{margin-top:48px}
+  .s-footer__col+.s-footer__col{margin-top:38px}
+  .s-footer__bar{flex-direction:column;gap:10px;margin-top:70px}
+}
+</style>
+<footer class="s-footer">
+  <div class="container">
+    <div class="s-footer__grid">
+      <div>
+        <a class="s-footer__logo" href="/" aria-label="Limitara home"><img src="/assets/limitara-logo.svg" alt="Limitara"></a>
+        <p class="s-footer__about">An enterprise transformation company making established businesses increasingly autonomous.</p>
+      </div>
+      <nav class="s-footer__col" aria-label="Explore">
+        <p class="s-footer__h">Explore</p>
+        <ul>
+          <li><a href="/future/">The Future</a></li>
+          <li><a href="/#how">How it works</a></li>
+          <li><a href="/#reasons">Why Limitara</a></li>
+        </ul>
+      </nav>
+      <nav class="s-footer__col" aria-label="The story">
+        <p class="s-footer__h">The story</p>
+        <ul>
+          <li><a href="/#how">One order, minute by minute</a></li>
+          <li><a href="/#what">Your whole business</a></li>
+          <li><a href="/#partner">How we deliver</a></li>
+        </ul>
+      </nav>
+      <nav class="s-footer__col" aria-label="Contact">
+        <p class="s-footer__h">Contact</p>
+        <ul>
+          <li><a href="/#contact">Explore a Partnership</a></li>
+          <!-- PLACEHOLDER: needs privacy page (no Privacy link in Figma footer or old site) -->
+        </ul>
+      </nav>
+    </div>
+    <div class="s-footer__bar">
+      <span>© 2026 Limitara. All rights reserved.</span>
+      <span>Limitless isn’t where you get to. It’s where you begin.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
