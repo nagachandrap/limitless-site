@@ -4,25 +4,46 @@ from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = {'/': 'index.html', '/future/': 'future/index.html'}
+HOME_HEADINGS = [
+    ('h1', 'The Next Generation of Your Business'),
+    ('h2', 'All while seamlessly integrating with your existing systems'),
+    ('h2', 'The Next Impossible Thing'),
+    ('h2', 'An Order Through the Limitara System'),
+    ('h2', 'Imagine What Your Company Could Become'),
+    ('h2', 'Unprecedented Results, Limitless Growth'),
+    ('h2', 'Your Embedded Enterprise Transformation Partner.'),
+    ('h2', 'Raised in a factory. Engineered at scale.'),
+    ('h2', 'You built something extraordinary Imagine what more it could become'),
+]
 
 
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.tags, self.scripts, self._in_script = [], [], False
+        self.headings, self._h = [], None   # (tag, text) of every h1/h2, tags inside flattened
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
         self._in_script = tag == 'script'
+        if tag in {'h1', 'h2'}:
+            self._h = [tag, '']
+        elif tag == 'br' and self._h:
+            self._h[1] += ' '
 
     def handle_endtag(self, tag):
         if tag == 'script':
             self._in_script = False
+        if self._h and tag == self._h[0]:
+            self.headings.append((tag, ' '.join(self._h[1].split())))
+            self._h = None
 
     def handle_data(self, data):
         if self._in_script:
             self.scripts.append(data)
+        if self._h:
+            self._h[1] += data
 
     def all(self, tag):
         return [a for t, a in self.tags if t == tag]
@@ -91,15 +112,20 @@ class SiteTest(unittest.TestCase):
                 self.assertIn('alt', img, f'{url}: {img.get("src")}')
 
     def test_nav_targets(self):
+        # the design's nav: How it works, About Us, Join the Waitlist (and Explore a Partnership in the footer)
         _, page = load('/')
-        hrefs = [a.get('href') for a in page.all('a')]
-        for h in ('/future/', '/#how', '/#reasons', '/#contact'):
-            self.assertIn(h, hrefs)
+        hrefs = {a.get('href') for a in page.all('a') if a.get('href', '').startswith('/#')}
+        self.assertEqual(hrefs, {'/#how', '/#about', '/#contact'})
 
     def test_home_sections_in_order(self):
         _, page = load('/')
         self.assertEqual([a.get('id') for a in page.all('section')],
-                         ['top', 'scattered', 'how', 'what', 'reasons', 'ambition', 'partner', 'contact'])
+                         ['top', 'impossible', 'how', 'imagine', 'results', 'partner', 'about', 'contact'])
+
+    def test_home_headings(self):
+        # the copy of Figma frame 264:10073, in page order
+        _, page = load('/')
+        self.assertEqual(page.headings, HOME_HEADINGS)
 
     def test_home_images_sized(self):
         # width/height on every image so the page does not jump while the illustrations load
@@ -108,24 +134,30 @@ class SiteTest(unittest.TestCase):
             self.assertRegex(img.get('width', ''), r'^\d+$', img.get('src'))
             self.assertRegex(img.get('height', ''), r'^\d+$', img.get('src'))
 
-    def test_home_scattered_story(self):
-        # Nivedita's pinned parallax story sits between the hero and "How it works"
+    def test_home_order_walkthrough(self):
+        # four screens, steps 01-08 in order, stepped with previous/next buttons
         text, page = load('/')
-        section = text[text.index('<section id="scattered"'):text.index('<section id="how"')]
-        self.assertEqual(re.findall(r'<h2 class="line l[13]"[^>]*><span>(.*?)</span></h2>', section),
-                         ['From scattered information', 'To <b>Coordinated Action</b>'])
-        self.assertEqual([i.get('src') for i in page.all('img') if '/scatter/' in i.get('src', '')],
-                         ['/assets/home/scatter/rush.jpg'])
-        # the five sheets are CSS masks built by the script, so check the files it names
-        self.assertEqual(re.findall(r'url\((/assets/home/scatter/[^)]+)\)', section),
-                         ['/assets/home/scatter/p${i}.png'])
-        self.assertEqual(len(re.findall(r'(?m)^const SHEETS=\[(?:\[[^\]]+\],?){5}\];$', section)), 1)
-        for i in range(5):
-            self.assertTrue((ROOT / f'assets/home/scatter/p{i}.png').is_file(), i)
-        # the weight the story's headline is set in must be loaded
+        section = text[text.index('<section id="how"'):text.index('<section id="imagine"')]
+        self.assertEqual(re.findall(r'>\s*(0[1-8])\s*<', section), ['01', '02', '03', '04', '05', '06', '07', '08'])
+        self.assertEqual(sorted(set(re.findall(r'/assets/home/(order-\d\.\w+)', section))),
+                         ['order-1.webp', 'order-2.svg', 'order-3.svg', 'order-4.svg'])
+        labels = {m for m in re.findall(r'<button[^>]*aria-label="([^"]+)"', section)}
+        self.assertEqual(labels, {'Previous step', 'Next step'})
+
+    def test_home_assets_exist_and_are_used(self):
+        # every /assets path the page names (markup, inline CSS, scripts) is a file; nothing in assets/home is dead
+        text, _ = load('/')
+        named = set(re.findall(r'/assets/[\w./-]+\.\w+', text))
+        for ref in sorted(named):
+            self.assertTrue(resolve(ref).is_file(), ref)
+        files = {'/' + str(f.relative_to(ROOT)) for f in (ROOT / 'assets/home').rglob('*') if f.is_file()}
+        self.assertEqual(sorted(files - named), [])
+
+    def test_home_fonts(self):
+        _, page = load('/')
         fonts = [a['href'] for a in page.all('link') if 'fonts.googleapis.com/css2' in a.get('href', '')]
-        self.assertEqual(len(fonts), 1)
-        self.assertRegex(fonts[0], r'family=Fira\+Sans:ital,wght@0,300;')
+        self.assertEqual(fonts, ['https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500'
+                                 '&family=IBM+Plex+Mono:ital,wght@0,400;1,400&display=swap'])
 
     def test_home_film_plays_inline(self):
         # "Watch the Vision" plays the short film inside the hero; it must not load until asked
