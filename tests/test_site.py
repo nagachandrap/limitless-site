@@ -93,8 +93,20 @@ class SiteTest(unittest.TestCase):
     def test_nav_targets(self):
         _, page = load('/')
         hrefs = [a.get('href') for a in page.all('a')]
-        for h in ('/future/', '/#order', '/#reasons', '/#contact'):
+        for h in ('/future/', '/#how', '/#reasons', '/#contact'):
             self.assertIn(h, hrefs)
+
+    def test_home_sections_in_order(self):
+        _, page = load('/')
+        self.assertEqual([a.get('id') for a in page.all('section')],
+                         ['top', 'how', 'what', 'reasons', 'ambition', 'partner', 'contact'])
+
+    def test_home_images_sized(self):
+        # width/height on every image so the page does not jump while the illustrations load
+        _, page = load('/')
+        for img in page.all('img'):
+            self.assertRegex(img.get('width', ''), r'^\d+$', img.get('src'))
+            self.assertRegex(img.get('height', ''), r'^\d+$', img.get('src'))
 
     def test_vision_film(self):
         videos = load('/future/')[1].all('video')
