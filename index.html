@@ -27,6 +27,24 @@ body.home{max-width:1920px;margin:0 auto;background:#0c0837;--mono:'IBM Plex Mon
 @media (prefers-reduced-motion:reduce){.js [data-reveal]{opacity:1;transform:none;transition:none}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
+<script>
+// scroll stories (impossible, imagine): Story.run calls draw(progress 0..1, time) each frame while the pinned story is on screen
+var Story={
+ cl:function(v,a,b){return Math.min(b,Math.max(a,v))},
+ seg:function(t,a,b){return Story.cl((t-a)/(b-a),0,1)},
+ ease:function(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ out:function(x){return 1-Math.pow(1-x,3)},
+ lerp:function(a,b,k){return a+(b-a)*k},
+ // with reduced motion (or a very old browser) the sections stay stacked and still
+ ok:function(){return !!window.IntersectionObserver&&matchMedia('(prefers-reduced-motion:no-preference)').matches},
+ run:function(story,pin,draw){
+  var target=0,cur=0,on=false;
+  function prog(){var r=story.getBoundingClientRect();return Story.cl(-r.top/(r.height-pin.clientHeight),0,1)}
+  addEventListener('scroll',function(){target=prog()},{passive:true});
+  function loop(time){if(!on)return;cur+=(target-cur)*.09;if(Math.abs(target-cur)<1e-5)cur=target;draw(cur,time);requestAnimationFrame(loop)}
+  new IntersectionObserver(function(e){var was=on;on=e[e.length-1].isIntersecting;if(on&&!was){cur=target=prog();requestAnimationFrame(loop)}}).observe(story)}
+};
+</script>
 </head>
 <body class="home">
 
@@ -151,8 +169,13 @@ body.home{max-width:1920px;margin:0 auto;background:#0c0837;--mono:'IBM Plex Mon
 .s-impossible__top{position:relative;height:calc(135.1*var(--u))}
 .s-impossible__top h2{position:absolute;left:calc(243*var(--u));width:calc(1022*var(--u));top:calc(46*var(--u));text-align:center}
 .s-impossible__scene{position:relative;height:calc(680*var(--u));background:#000;overflow:hidden}
+.s-impossible__art,.s-impossible__cam{position:absolute;inset:0}
 .s-impossible__scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.s-impossible__scene h3{position:absolute;left:calc(95*var(--u));top:calc(196*var(--u));width:calc(471*var(--u))}
+.s-impossible__pin{position:relative}
+.s-impossible__pin h3{position:absolute;left:calc(95*var(--u));top:calc(196*var(--u));width:calc(471*var(--u))}
+.s-impossible__pin h3:nth-of-type(2){top:calc(876*var(--u))}
+.s-impossible__pin h3:nth-of-type(3){top:calc(1556*var(--u))}
+.s-impossible .s-impossible__fx{display:none}
 .s-impossible em,.s-impossible__close em{font-style:italic;color:#f6b711}
 .s-impossible__close{position:relative;height:calc(314.1*var(--u));background:linear-gradient(#06041a 55%,#0c0838 75%,#160e58)}
 .s-impossible__close p{position:absolute;left:calc(243*var(--u));width:calc(1022*var(--u));top:calc(89.1*var(--u));text-align:center}
@@ -164,23 +187,116 @@ body.home{max-width:1920px;margin:0 auto;background:#0c0837;--mono:'IBM Plex Mon
 .s-impossible h2,.s-impossible h3,.s-impossible p{font-size:clamp(28px,8vw,40px);line-height:1.2}
 .s-impossible__top{height:auto;padding:48px 20px 32px}
 .s-impossible__top h2{position:static;width:auto}
-.s-impossible__scene{height:auto;background:#06041a;padding:32px 0;display:flex;flex-direction:column}
-.s-impossible__scene h3{position:static;width:auto;padding:0 20px 20px;order:-1}
+.s-impossible__pin{display:flex;flex-direction:column}
+.s-impossible__scene{height:auto;background:#06041a;padding:0 0 32px}
+.s-impossible__scene:nth-child(1){order:2}.s-impossible__scene:nth-child(2){order:4}.s-impossible__scene:nth-child(3){order:6}
+.s-impossible__art,.s-impossible__cam{position:static}
 .s-impossible__scene img{position:static;height:auto;aspect-ratio:4/3}
+.s-impossible__pin h3{position:static;width:auto;padding:32px 20px 20px}
+.s-impossible__pin h3:nth-of-type(1){order:1}.s-impossible__pin h3:nth-of-type(2){order:3}.s-impossible__pin h3:nth-of-type(3){order:5}
 .s-impossible__close{height:auto;padding:48px 20px}
 .s-impossible__close p{position:static;width:auto}
 .s-impossible__btn{position:relative;left:auto;top:auto;display:block;margin:32px auto 0;width:174px;height:44px;border-radius:12px;font-size:14px}
 .s-impossible__btn span{left:18px;top:13px}.s-impossible__btn img{left:141px;top:15px;width:15px;height:15px}
 }
+.s-impossible.is-story .s-impossible__story{height:640vh}
+.s-impossible.is-story .s-impossible__pin{display:block;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#020210}
+.s-impossible.is-story .s-impossible__scene{position:absolute;inset:0;height:auto;padding:0;background:none;overflow:visible;will-change:opacity}
+.s-impossible.is-story .s-impossible__art{position:absolute;inset:auto;left:0;top:0;width:1512px;height:680px;transform-origin:0 0}
+.s-impossible.is-story .s-impossible__cam{position:absolute;inset:0;will-change:transform}
+.s-impossible.is-story .s-impossible__cam>img{position:absolute;inset:auto;left:0;top:0;width:1512px;height:680px;aspect-ratio:auto}
+.s-impossible.is-story .s-impossible__fx{display:block}
+.s-impossible.is-story .s-impossible__still{display:none}
+.s-impossible.is-story svg.s-impossible__fx{position:absolute;left:0;top:0;width:1512px;height:680px;overflow:visible;pointer-events:none}
+.s-impossible.is-story .s-impossible__pin h3{position:absolute;padding:0;top:30vh;z-index:3;text-shadow:0 2px 24px rgba(2,2,16,.8);transition:none;will-change:transform,opacity}
+.s-impossible__edge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#020210,transparent 9%,transparent 88%,#020210),linear-gradient(90deg,#020210,transparent 6%,transparent 94%,#020210)}
+.s-impossible__flash{position:absolute;left:50%;top:0;width:120vmax;height:120vmax;margin-left:-60vmax;margin-top:-60vmax;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(120,90,255,.9),rgba(90,59,244,.35) 45%,transparent);will-change:opacity,transform}
+.s-impossible__bar{position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#5a3bf4,#f6b711);z-index:3}
+.s-impossible__rkt{position:absolute;left:964px;top:54px;width:134px;height:488px;will-change:transform}
+.s-impossible.is-story .s-impossible__rkt img{position:static;width:100%;height:100%;aspect-ratio:auto}
+.s-impossible__flame{position:absolute;left:50%;top:466px;width:44px;margin-left:-22px;height:0;transform-origin:50% 0;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(#fff 0%,#ffe7a0 12%,#f6b711 38%,rgba(246,183,17,.35) 70%,transparent);filter:blur(1.5px);opacity:0}
+.s-impossible__smoke{position:absolute;left:930px;top:470px;width:200px;height:200px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(6,5,30,.95),rgba(6,5,30,.7) 55%,transparent)}
+.s-impossible__alt{position:absolute;left:1365px;top:96px;font:400 26px/1.35 'IBM Plex Mono',monospace;color:#8e80d9;white-space:pre}
+.s-impossible__mk{position:absolute;left:1488px;top:0;width:0;height:0;border:7px solid transparent;border-right:10px solid #f6b711;border-left:0}
+@media (max-width:820px){.s-impossible.is-story .s-impossible__pin h3{left:20px;right:20px;width:auto;top:max(11vh,84px)}} /* 84px keeps the words clear of the sticky header */
 </style>
 <section id="impossible" class="s-impossible">
 <div class="s-impossible__top"><h2 data-reveal>The Next Impossible Thing</h2></div>
-<div class="s-impossible__scene"><img src="/assets/home/scene-cars.webp" alt="" width="1512" height="680" loading="lazy"><h3 data-reveal>We’ve built cars that <em>drive themselves.</em></h3></div>
-<div class="s-impossible__scene"><img src="/assets/home/scene-rocket.webp" alt="" width="1512" height="680" loading="lazy"><h3 data-reveal>Rockets that <em>launch themselves.</em></h3></div>
-<div class="s-impossible__scene"><img src="/assets/home/scene-factory.webp" alt="" width="1512" height="680" loading="lazy"><h3 data-reveal>Factories that are <em>increasingly autonomous.</em></h3></div>
+<div class="s-impossible__story"><div class="s-impossible__pin">
+<div class="s-impossible__scene"><div class="s-impossible__art"><div class="s-impossible__cam"><img src="/assets/home/scene-cars.webp" alt="" width="1512" height="680" loading="lazy"><svg class="s-impossible__fx" viewBox="0 0 1512 680" aria-hidden="true"><g class="s-impossible__sweep"></g></svg></div></div></div>
+<div class="s-impossible__scene"><div class="s-impossible__art"><div class="s-impossible__cam"><img class="s-impossible__still" src="/assets/home/scene-rocket.webp" alt="" width="1512" height="680" loading="lazy"><img class="s-impossible__fx" src="/assets/home/story-rocket-sky.webp" alt="" width="1512" height="680" loading="lazy"><div class="s-impossible__fx s-impossible__smoke"></div><div class="s-impossible__fx s-impossible__mk"></div><div class="s-impossible__fx s-impossible__alt" aria-hidden="true">ALT
+0.0 KM</div><div class="s-impossible__fx s-impossible__rkt"><div class="s-impossible__flame"></div><img src="/assets/home/story-rocket-body.webp" alt="" width="134" height="488" loading="lazy"></div></div></div></div>
+<div class="s-impossible__scene"><div class="s-impossible__art"><div class="s-impossible__cam"><img src="/assets/home/scene-factory.webp" alt="" width="1512" height="680" loading="lazy"><svg class="s-impossible__fx" viewBox="0 0 1512 680" aria-hidden="true"><defs><radialGradient id="impossible-pd"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe7a0"/><stop offset="1" stop-color="#f6b711" stop-opacity="0"/></radialGradient></defs><g class="s-impossible__flow"></g></svg></div></div></div>
+<div class="s-impossible__fx s-impossible__edge"></div><div class="s-impossible__fx s-impossible__flash"></div>
+<h3 data-reveal>We’ve built cars that <em>drive themselves.</em></h3>
+<h3 data-reveal>Rockets that <em>launch themselves.</em></h3>
+<h3 data-reveal>Factories that are <em>increasingly autonomous.</em></h3>
+<div class="s-impossible__fx s-impossible__bar"></div>
+</div></div>
 <div class="s-impossible__close"><p data-reveal>Businesses made all of this possible.<br><em>So why haven’t we taught businesses to run themselves?</em></p>
 <a class="s-impossible__btn" href="/#contact"><span>Join the Waitlist</span><img src="/assets/home/btn-arrow.svg" alt="" width="15" height="15"></a></div>
 </section>
+<script>
+(function(){
+// scroll story: one pinned screen, the camera goes down the road, up with the rocket, onto the factory floor
+var s=document.querySelector('.s-impossible');
+if(!s||!Story.ok())return; // otherwise the three scenes stay stacked and still
+s.classList.add('is-story');
+function q(c){return s.querySelector('.s-impossible__'+c)}
+function qa(c){return [].slice.call(s.querySelectorAll('.s-impossible__'+c))}
+var story=q('story'),pin=q('pin'),bar=q('bar'),flash=q('flash'),sc=qa('scene'),cam=qa('cam'),arts=qa('art'),lines=[].slice.call(pin.querySelectorAll('h3'));
+var rkt=q('rkt'),flame=q('flame'),alt=q('alt'),mk=q('mk'),smoke=q('smoke'),sweep=q('sweep'),flow=q('flow'),phone=matchMedia('(max-width:820px)');
+var cl=Story.cl,seg=Story.seg,ease=Story.ease,out=Story.out,lerp=Story.lerp;
+// each 1512x680 scene covers the screen, keeping its subject in view
+var FOCUS=[[860,330],[1030,360],[1000,330]],vw,vh;
+function fit(){vw=pin.clientWidth;vh=pin.clientHeight;var n=phone.matches,k=Math.max(vw/1512,vh/680);
+ arts.forEach(function(a,i){var want=n?(i==1?vw*.72:vw*.5):(i==1?vw*.5:vw*.6);
+  a.style.transform='translate('+cl(want-FOCUS[i][0]*k,vw-1512*k,0)+'px,'+cl(vh*.52-FOCUS[i][1]*k,vh-680*k,0)+'px) scale('+k+')'})}
+addEventListener('resize',fit);fit();
+['1000px 70px','1030px 600px','998px 100px'].forEach(function(o,i){cam[i].style.transformOrigin=o});
+// factory: gold packets running along the three lines; car: sensor rings
+var APEX=[998,100],LANES=[[418,690],[998,690],[1512,612]],N=11;
+flow.innerHTML=new Array(LANES.length*N+1).join('<circle r="4" fill="url(#impossible-pd)"/>');
+sweep.innerHTML=new Array(4).join('<ellipse cx="845" cy="468" rx="10" ry="3.6" fill="none" stroke="#F6B711" stroke-width="1.6"/>');
+var dots=[].slice.call(flow.children),rings=[].slice.call(sweep.children);
+var WIN=[[-1,0,.7,.92],[1,1.25,1.95,2.15],[2.15,2.42,9,9]]; // when each headline comes and goes
+function render(p,time){
+ var t=p*3.2,clock=time/1000; // t runs 0..3.2 over the story
+ bar.style.transform='scaleX('+p+')';
+ // 1 car: drift down the road, then dive into the vanishing point
+ var x1=ease(seg(t,.72,1.12));
+ cam[0].style.transform='scale('+(1+seg(t,0,.9)*.1+x1*1.4)+') translateY('+seg(t,0,.9)*10+'px)';
+ sc[0].style.opacity=1-seg(x1,.45,1);
+ rings.forEach(function(r,i){var k=(clock*.45+i/3)%1;r.setAttribute('rx',40+k*520);r.setAttribute('ry',(40+k*520)*.34);r.style.opacity=(1-k)*.7*(1-x1)});
+ // violet light at the end of the road carries us into the sky
+ var fl=Math.sin(Math.PI*seg(t,.85,1.25));
+ flash.style.opacity=fl*.75;flash.style.top=vh*.08+'px';flash.style.transform='scale('+(.4+fl*.8)+')';
+ // 2 rocket: settle, ignite, lift off, the ground falls away
+ var in1=out(seg(t,.95,1.3)),L=seg(t,1.35,2.05),L2=L*L,x2=ease(seg(t,1.95,2.3));
+ sc[1].style.opacity=in1*(1-seg(x2,.35,1));
+ cam[1].style.transform='translateY('+(lerp(40,0,in1)+L*110-x2*40)+'px) scale('+lerp(1.12,1,in1)+')';
+ rkt.style.transform='translate('+Math.sin(time/23)*1.4*seg(L,0,.15)*(1-seg(L,.3,.6))+'px,'+(-L2*900)+'px)';
+ flame.style.opacity=seg(t,1.25,1.4);
+ flame.style.height=30+L*260+Math.sin(time/40)*6+'px';
+ flame.style.width=34+L*14+'px';flame.style.marginLeft=-(17+L*7)+'px';
+ smoke.style.opacity=seg(L,.25,.75)*.9;
+ alt.textContent='ALT\n'+(L2*20).toFixed(1)+' KM';
+ mk.style.top=lerp(670,104,L2)-7+'px';mk.style.opacity=in1;
+ // 3 factory: rise into view, keep easing toward the light
+ var in2=out(seg(t,2.05,2.45));
+ sc[2].style.opacity=in2;
+ cam[2].style.transform='translateY('+lerp(170,0,in2)+'px) scale('+(lerp(1.18,1,in2)+seg(t,2.4,3.2)*.09)+')';
+ var speed=clock*.18+t*.9;
+ dots.forEach(function(d,j){var l=Math.floor(j/N),f=(speed+(j%N)/N+l*.13)%1,g=f*f;
+  d.setAttribute('cx',lerp(APEX[0],LANES[l][0],g));d.setAttribute('cy',lerp(APEX[1],LANES[l][1],g));
+  d.setAttribute('r',2+g*14);d.style.opacity=seg(f,0,.08)*(1-seg(f,.9,1))*in2});
+ // words: each line rises in as its scene arrives
+ lines.forEach(function(el,i){var w=WIN[i],iv=i?out(seg(t,w[0],w[1])):1,ov=seg(t,w[2],w[3]);
+  el.style.opacity=iv*(1-ov);el.style.transform='translate3d(0,'+((1-iv)*44-ov*44)+'px,0)'});
+}
+Story.run(story,pin,render);
+})();
+</script>
 <style>
 .s-order{--u:calc(min(100vw,1920px) / 1512);position:relative;height:calc(786 * var(--u));overflow:hidden;background:radial-gradient(circle calc(1850 * var(--u)) at 100% 0,#8c70ff 0%,#4a26f0 45%,#2a0fa8 100%);color:#fff;font-family:'Fira Sans',sans-serif}
 .s-order *{box-sizing:border-box}
@@ -268,41 +384,144 @@ html:not(.js) .s-order .order-btn{display:none}
 <style>
 .s-imagine{--u:calc(min(100vw,1920px)/1512);background:#030314;color:#fff;font-family:'Fira Sans',sans-serif}
 .s-imagine *{box-sizing:border-box}
+.s-imagine__pin{position:relative}
 .s-imagine__p{position:relative;height:calc(1000*var(--u));overflow:hidden}
+.s-imagine__art,.s-imagine__cam{position:absolute;inset:0}
 .s-imagine__img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.s-imagine__c{position:absolute;left:0;top:0;width:100%}
+.s-imagine__c2{top:calc(1000*var(--u))}.s-imagine__c3{top:calc(2000*var(--u))}
+.s-imagine__fx{display:none}
 .s-imagine__t{position:absolute;left:calc(95*var(--u));width:calc(669*var(--u))}
 .s-imagine h2{position:absolute;left:calc(95*var(--u));top:calc(120.7*var(--u));margin:0;font:italic 400 calc(64*var(--u))/calc(76.8*var(--u)) 'Fira Sans',sans-serif;letter-spacing:calc(-0.64*var(--u));white-space:nowrap}
 .s-imagine h2 span{color:#ffba63}
 .s-imagine h3{margin:0;font:400 calc(40*var(--u))/calc(48*var(--u)) 'Fira Sans',sans-serif}
 .s-imagine p{margin:calc(16.1*var(--u)) 0 0;font:400 calc(32*var(--u))/calc(38.4*var(--u)) 'Fira Sans',sans-serif}
-.s-imagine__p1 .s-imagine__t{top:calc(338.7*var(--u))}.s-imagine__p1 p{width:calc(524*var(--u))}
-.s-imagine__p2 .s-imagine__t{top:calc(120.7*var(--u))}.s-imagine__p2 p{width:calc(640*var(--u))}
-.s-imagine__p3 .s-imagine__t{top:calc(160.9*var(--u))}.s-imagine__p3 p{width:calc(524*var(--u))}
+.s-imagine__c1 .s-imagine__t{top:calc(338.7*var(--u))}.s-imagine__c1 p{width:calc(524*var(--u))}
+.s-imagine__c2 .s-imagine__t{top:calc(120.7*var(--u))}.s-imagine__c2 p{width:calc(640*var(--u))}
+.s-imagine__c3 .s-imagine__t{top:calc(160.9*var(--u))}.s-imagine__c3 p{width:calc(524*var(--u))}
 @media (max-width:820px){
  .s-imagine{--u:1px}
- .s-imagine__p{height:auto;padding-top:56px;overflow:visible;display:flex;flex-direction:column}
+ .s-imagine__pin{display:flex;flex-direction:column}
+ .s-imagine__p{height:auto;overflow:visible}
+ .s-imagine__art,.s-imagine__cam{position:static}
+ .s-imagine__c{position:static;padding-top:56px}
+ .s-imagine__c1{order:1}.s-imagine__p:nth-child(1){order:2}.s-imagine__c2{order:3}.s-imagine__p:nth-child(2){order:4}.s-imagine__c3{order:5}.s-imagine__p:nth-child(3){order:6}
  .s-imagine__t,.s-imagine h2{position:static;width:auto;padding:0 20px}
  .s-imagine h2{font-size:clamp(30px,8.7vw,40px);line-height:1.2;letter-spacing:-.02em;white-space:normal;margin-bottom:32px}
  .s-imagine h3{font-size:clamp(24px,7vw,30px);line-height:1.2}
  .s-imagine p{font-size:clamp(18px,5vw,22px);line-height:1.3;margin-top:12px;width:auto!important}
- .s-imagine__img{position:static;height:auto;aspect-ratio:1/1.05;object-fit:cover;object-position:50% 100%;margin-top:32px;order:2}
+ .s-imagine__img{position:static;height:auto;aspect-ratio:1/1.05;object-fit:cover;object-position:50% 100%;margin-top:32px}
+}
+.s-imagine.is-story .s-imagine__story{height:520vh}
+.s-imagine.is-story .s-imagine__pin{display:block;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#030314}
+.s-imagine.is-story .s-imagine__p{position:absolute;inset:0;height:auto;overflow:visible;will-change:opacity}
+.s-imagine.is-story .s-imagine__art{position:absolute;inset:auto;left:0;top:0;width:1512px;height:1000px;transform-origin:0 0}
+.s-imagine.is-story .s-imagine__cam{position:absolute;inset:0;transform-origin:756px 640px;will-change:transform}
+.s-imagine.is-story .s-imagine__img{position:absolute;inset:auto;left:0;top:0;width:1512px;height:1000px;aspect-ratio:auto;margin:0}
+.s-imagine.is-story .s-imagine__fx{display:block}
+.s-imagine.is-story svg.s-imagine__fx{position:absolute;left:0;top:0;width:1512px;height:1000px;overflow:visible;pointer-events:none}
+.s-imagine.is-story .s-imagine__c{position:absolute;left:calc(95*var(--u));width:auto;padding:0;z-index:3;will-change:opacity,transform}
+.s-imagine.is-story .s-imagine__t,.s-imagine.is-story h2{position:static}
+.s-imagine.is-story h2{margin-bottom:clamp(28px,5.5vh,60px)}
+.s-imagine.is-story [data-reveal]{opacity:1;transform:none;transition:none}
+.s-imagine.is-story h2,.s-imagine.is-story h3,.s-imagine.is-story p{will-change:transform}
+.s-imagine__shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,3,20,.75),rgba(3,3,20,.35) 34%,transparent 52%),linear-gradient(#030314,transparent 7%,transparent 92%,#030314)}
+.s-imagine__bar{position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#5a3bf4,#ffba63);z-index:3}
+.s-imagine.is-story .s-imagine__dots{position:absolute;right:clamp(14px,2.4vw,34px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:3}
+.s-imagine__dots i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(233,230,247,.5);transition:all .4s}
+.s-imagine__dots i.is-on{background:#ffba63;border-color:#ffba63;box-shadow:0 0 10px rgba(255,186,99,.8);transform:scale(1.3)}
+@media (max-width:820px){
+ .s-imagine.is-story .s-imagine__c{left:0;right:0}
+ .s-imagine.is-story .s-imagine__shade{background:linear-gradient(rgba(3,3,20,.85),rgba(3,3,20,.4) 45%,transparent 62%)}
 }
 </style>
 <section id="imagine" class="s-imagine">
- <div class="s-imagine__p s-imagine__p1">
-  <img class="s-imagine__img" src="/assets/home/imagine-1.webp" alt="" width="1512" height="1000" loading="lazy">
-  <h2 data-reveal><span>Imagine </span>What Your<br>Company Could <span>Become</span></h2>
-  <div class="s-imagine__t" data-reveal><h3>A Business that Runs Itself</h3><p>It sees what is happening, identifies what needs attention and helps keep work moving.</p></div>
- </div>
- <div class="s-imagine__p s-imagine__p2">
-  <img class="s-imagine__img" src="/assets/home/imagine-2.webp" alt="" width="1512" height="1000" loading="lazy">
-  <div class="s-imagine__t" data-reveal><h3>A Business that Brings out the Extraordinary in Everyone.</h3><p>Its people have more of the enterprise’s knowledge behind every decision.</p></div>
- </div>
- <div class="s-imagine__p s-imagine__p3">
-  <img class="s-imagine__img" src="/assets/home/imagine-3.webp" alt="" width="1512" height="1000" loading="lazy">
-  <div class="s-imagine__t" data-reveal><h3>A Business that Grows Itself</h3><p>It can uncover opportunities and help teams act on them.</p></div>
- </div>
+<div class="s-imagine__story"><div class="s-imagine__pin">
+ <div class="s-imagine__p"><div class="s-imagine__art"><div class="s-imagine__cam"><img class="s-imagine__img" src="/assets/home/imagine-1.webp" alt="" width="1512" height="1000" loading="lazy"><svg class="s-imagine__fx" viewBox="0 0 1512 1000" aria-hidden="true"><g class="s-imagine__eye"></g><g class="s-imagine__flag"></g><g class="s-imagine__run0"></g></svg></div></div></div>
+ <div class="s-imagine__p"><div class="s-imagine__art"><div class="s-imagine__cam"><img class="s-imagine__img" src="/assets/home/imagine-2.webp" alt="" width="1512" height="1000" loading="lazy"><svg class="s-imagine__fx" viewBox="0 0 1512 1000" aria-hidden="true"><path class="s-imagine__arc" d="M978,520 C1000,450 1060,440 1110,540 S1250,820 1282,865" fill="none"/><rect class="s-imagine__tower" x="954" y="519" width="49" height="166" fill="rgba(255,186,99,.08)" stroke="#FFBA63" stroke-width="1.5"/><g class="s-imagine__run1"></g></svg></div></div></div>
+ <div class="s-imagine__p"><div class="s-imagine__art"><div class="s-imagine__cam"><img class="s-imagine__img" src="/assets/home/imagine-3.webp" alt="" width="1512" height="1000" loading="lazy"><svg class="s-imagine__fx" viewBox="0 0 1512 1000" aria-hidden="true"><g class="s-imagine__core"></g><g class="s-imagine__sparks"></g></svg></div></div></div>
+ <div class="s-imagine__fx s-imagine__shade"></div>
+ <div class="s-imagine__c s-imagine__c1"><h2 data-reveal><span>Imagine </span>What Your<br>Company Could <span>Become</span></h2><div class="s-imagine__t" data-reveal><h3>A Business that Runs Itself</h3><p>It sees what is happening, identifies what needs attention and helps keep work moving.</p></div></div>
+ <div class="s-imagine__c s-imagine__c2"><div class="s-imagine__t" data-reveal><h3>A Business that Brings out the Extraordinary in Everyone.</h3><p>Its people have more of the enterprise’s knowledge behind every decision.</p></div></div>
+ <div class="s-imagine__c s-imagine__c3"><div class="s-imagine__t" data-reveal><h3>A Business that Grows Itself</h3><p>It can uncover opportunities and help teams act on them.</p></div></div>
+ <div class="s-imagine__fx s-imagine__bar"></div><div class="s-imagine__fx s-imagine__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+</div></div>
 </section>
+<script>
+(function(){
+// scroll story: one forward flight down the lit corridor, each promise a step further toward the light
+var s=document.querySelector('.s-imagine');
+if(!s||!Story.ok())return; // otherwise the three panels stay stacked and still
+s.classList.add('is-story');
+function q(c){return s.querySelector('.s-imagine__'+c)}
+function qa(c){return [].slice.call(s.querySelectorAll('.s-imagine__'+c))}
+var cl=Story.cl,seg=Story.seg,ease=Story.ease,out=Story.out,lerp=Story.lerp;
+var pin=q('pin'),bar=q('bar'),sc=qa('p'),cam=qa('cam'),arts=qa('art'),chaps=qa('c'),pips=[].slice.call(q('dots').children),phone=matchMedia('(max-width:820px)');
+var words=chaps.map(function(c){return [].slice.call(c.querySelectorAll('h2,h3,p'))});
+function mk(parent,tag,attrs){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return parent.appendChild(e)}
+function many(n,parent,tag,attrs){var a=[];while(n--)a.push(mk(parent,tag,attrs));return a}
+// cover-fit every frame around the glow at the end of the corridor; the words sit a little lower scene by scene
+function fit(){var vw=pin.clientWidth,vh=pin.clientHeight,n=phone.matches,k=Math.max(vw/1512,vh/1000),y=cl(vh*.62-640*k,vh-1000*k,0);
+ arts.forEach(function(a,i){a.style.transform='translate('+cl(vw*.5-(n&&i==1?880:756)*k,vw-1512*k,0)+'px,'+y+'px) scale('+k+')'});
+ chaps.forEach(function(c,i){c.style.top=n?'max('+[9,10,10][i]+'vh,84px)':[12,13,17][i]+'vh'})} // 84px keeps the words clear of the sticky header
+addEventListener('resize',fit);fit();
+var G='#FFBA63',RED='#FF3366',W='#FFF3D6';
+// scene 1 signals
+var eyeRings=many(2,q('eye'),'circle',{cx:756,cy:475,r:48,fill:'none',stroke:G,'stroke-width':1.6});
+var flagRings=many(3,q('flag'),'ellipse',{cx:1170,cy:772,rx:40,ry:11,fill:'none',stroke:RED,'stroke-width':1.6});
+var beam=mk(q('flag'),'circle',{r:4,fill:RED});
+var LANE0=[[[712,678],[478,1010]],[[885,798],[1040,1010]],[[797,675],[845,745]]],run0=many(12,q('run0'),'circle',{r:3,fill:W});
+// scene 2 signals
+var arc=q('arc'),AL=arc.getTotalLength(),tower=q('tower');
+var hand=mk(q('run1'),'circle',{r:5,fill:W}),handGlow=mk(q('run1'),'circle',{r:16,fill:'rgba(255,186,99,.35)'});
+var LANE1=[[[632,678],[-10,968]],[[756,678],[756,1010]],[[880,678],[1520,978]]],run1=many(15,q('run1'),'circle',{r:3,fill:W});
+var landRing=mk(q('run1'),'ellipse',{cx:1282,cy:865,rx:10,ry:4,fill:'none',stroke:G,'stroke-width':1.6});
+// scene 3 signals
+var coreRings=many(2,q('core'),'circle',{cx:756,cy:503,r:70,fill:'none',stroke:RED,'stroke-width':1.3});
+var PINS=[[72,745],[203,800],[162,889],[536,800],[698,889],[908,800],[1351,800],[1441,889],[1188,745],[1454,745],[246,712],[1239,712],[377,690],[1130,690],[462,676],[1046,676]];
+var sparks=many(PINS.length,q('sparks'),'circle',{r:3,fill:W});
+var blooms=PINS.map(function(c){return mk(q('sparks'),'circle',{cx:c[0],cy:c[1],r:6,fill:'none',stroke:G,'stroke-width':1.4,opacity:0})});
+run0.concat(run1).forEach(function(d){d.style.filter='drop-shadow(0 0 4px #FFBA63)'});
+function lanes(dots,L,per,phase){dots.forEach(function(d,j){var l=Math.floor(j/per),a=L[l][0],b=L[l][1],f=(phase+(j%per)/per+l*.21)%1,g=f*f;
+ d.setAttribute('cx',lerp(a[0],b[0],g));d.setAttribute('cy',lerp(a[1],b[1],g));d.setAttribute('r',1.6+g*4.5);d.style.opacity=seg(f,0,.1)*(1-seg(f,.88,1))})}
+var WIN=[[-1,0,.5,.78],[.62,.95,1.5,1.78],[1.62,1.95,9,9]]; // when each block of words comes and goes
+function render(p,time){
+ var t=p*3,ck=time/1000,vis=[]; // t runs 0..3 over the story
+ bar.style.transform='scaleX('+p+')';
+ // forward flight: each scene arrives from a step back and leaves past the camera
+ sc.forEach(function(e,i){var inn=i?out(seg(t,i-.4,i-.02)):1,o=i==2?0:ease(seg(t,i+.55,i+.98)),v=inn*(1-seg(o,.25,1));
+  cam[i].style.transform='scale('+(lerp(.84,1,inn)+seg(t,i-.2,i+.8)*.05+o*.32)+') translateY('+(1-inn)*24+'px)';
+  vis[i]=v;e.style.opacity=v;e.style.visibility=v<.004?'hidden':''}); // hidden, not display:none, so the lazy pictures still load ahead
+ pips.forEach(function(e,i){e.classList.toggle('is-on',i===Math.min(2,Math.round(t-.15)))});
+ // 1 it sees: the eye pulses, the flagged box calls for attention, work keeps moving
+ if(vis[0]>0){
+  eyeRings.forEach(function(r,i){var k=(ck*.5+i*.5)%1;r.setAttribute('r',48+k*62);r.style.opacity=(1-k)*.8});
+  flagRings.forEach(function(r,i){var k=(ck*.55+i/3)%1;r.setAttribute('rx',40+k*170);r.setAttribute('ry',11+k*44);r.style.opacity=(1-k)*.85});
+  var b=(ck*.6)%1;beam.setAttribute('cx',lerp(756,1165,b));beam.setAttribute('cy',lerp(475,682,b));beam.style.opacity=Math.sin(b*Math.PI);
+  lanes(run0,LANE0,4,ck*.22+t*.6)}
+ // 2 knowledge travels: an arc hands what one person knows to where the work is
+ if(vis[1]>0){
+  var a=(ck*.32)%1.25,pt=arc.getPointAtLength(cl(a,0,1)*AL),hv=seg(a,0,.05)*(1-seg(a,.98,1.02)),land=seg(a,1,1.25);
+  hand.setAttribute('cx',pt.x);hand.setAttribute('cy',pt.y);handGlow.setAttribute('cx',pt.x);handGlow.setAttribute('cy',pt.y);
+  hand.style.opacity=handGlow.style.opacity=hv;
+  landRing.setAttribute('rx',10+land*60);landRing.setAttribute('ry',4+land*22);landRing.style.opacity=land>0?1-land:0;
+  tower.style.opacity=.5+.5*Math.sin(ck*3);
+  lanes(run1,LANE1,5,ck*.2+t*.6)}
+ // 3 it grows: sparks leave the core and bloom where an opportunity is found
+ if(vis[2]>0){
+  coreRings.forEach(function(r,i){var k=(ck*.35+i*.5)%1;r.setAttribute('r',190+k*120);r.style.opacity=(1-k)*.55});
+  sparks.forEach(function(e,j){var k=(ck*.4+j*.137+t*.3)%1,f=ease(seg(k,0,.7)),bl=seg(k,.7,1);
+   e.setAttribute('cx',lerp(756,PINS[j][0],f));e.setAttribute('cy',lerp(503,PINS[j][1],f));e.style.opacity=seg(k,0,.05)*(1-seg(k,.68,.72));
+   blooms[j].setAttribute('r',6+bl*22);blooms[j].style.opacity=bl>0?1-bl:0})}
+ // words: heading leads, body follows a beat behind
+ chaps.forEach(function(c,i){var w=WIN[i],ov=seg(t,w[2],w[3]),v=(i?out(seg(t,w[0],w[1])):1)*(1-ov);
+  c.style.opacity=v; // faded, never hidden: the words stay readable to screen readers
+  words[i].forEach(function(el,k){var iv=i?out(seg(t,w[0]+k*.0875,w[1]+k*.0875)):1;
+   el.style.transform='translate3d(0,'+((1-iv)*(40+k*14)-ov*(30+k*20))+'px,0)'})});
+}
+Story.run(q('story'),pin,render);
+})();
+</script>
 <style>
 .s-results{--u:calc(min(100vw,1920px)/1512);position:relative;height:calc(905*var(--u));background:#f8f8f9;font-family:'Fira Sans',sans-serif;overflow:hidden}
 .s-results__card{position:absolute;left:calc(136*var(--u));top:calc(80*var(--u));width:calc(1240*var(--u));height:calc(745*var(--u));background:url(/assets/home/results-card.webp) center/cover no-repeat}

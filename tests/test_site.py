@@ -1,9 +1,10 @@
 """Static checks for the built site. Run: python3 -m unittest discover tests"""
-import pathlib, re, unittest
+import pathlib, re, subprocess, unittest
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = {'/': 'index.html', '/future/': 'future/index.html'}
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 HOME_HEADINGS = [
     ('h1', 'The Next Generation of Your Business'),
     ('h2', 'All while seamlessly integrating with your existing systems'),
@@ -171,6 +172,51 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(len(footer_end), 1)
         self.assertEqual(re.findall(r'(?m)^html:has\(body\.home\)\{background:(#[0-9a-f]{3,6})\}$', text), footer_end)
         self.assertEqual(re.findall(r'(?m)^body\.home\{max-width:1920px;margin:0 auto;background:(#[0-9a-f]{3,6});', text), footer_end)
+
+    def test_home_scroll_stories(self):
+        # two sections pin to the screen and play as you scroll; their extra layers stay hidden otherwise
+        text, page = load('/')
+        self.assertEqual(len(re.findall(r"(?m)^ ok:function\(\)\{return !!window\.IntersectionObserver&&matchMedia\('\(prefers-reduced-motion:no-preference\)'\)\.matches\},$", text)), 1)
+        for part, length, scene, hide in (('impossible', '640vh', 'scene', '.s-impossible .s-impossible__fx'),
+                                          ('imagine', '520vh', 'p', '.s-imagine__fx')):
+            with self.subTest(part=part):
+                css = text[text.index('.s-%s{' % part):text.index('<section id="%s"' % part)]
+                rule = lambda sel: re.findall(r'(?m)^%s\{(.*)\}$' % re.escape(sel), css)
+                on = '.s-%s.is-story .s-%s__' % (part, part)
+                self.assertEqual(rule(on + 'story'), ['height:' + length])
+                pin = rule(on + 'pin')
+                self.assertEqual(len(pin), 1)
+                self.assertLessEqual({'position:sticky', 'top:0', 'height:100svh', 'overflow:hidden'}, set(pin[0].split(';')))
+                self.assertEqual(rule(hide), ['display:none'])
+                self.assertEqual(rule(on + 'fx'), ['display:block'])
+                classes = [a.get('class', '').split() for _, a in page.tags]
+                self.assertEqual(sum('s-%s__%s' % (part, scene) in c for c in classes), 3)
+                script = [x for x in page.scripts if "querySelector('.s-%s')" % part in x]
+                self.assertEqual(len(script), 1)
+                # the story switches on only after the reduced-motion check
+                self.assertEqual(len(re.findall(r"(?m)^if\(!s\|\|!Story\.ok\(\)\)return;.*\ns\.classList\.add\('is-story'\);$", script[0])), 1)
+                self.assertEqual(len(re.findall(r"\.classList\.add\('is-story'\)", script[0])), 1)
+                self.assertEqual(len(re.findall(r'(?m)^Story\.run\(', script[0])), 1)
+        # in the Imagine story only the pictures are ever hidden (and never with display:none, which would stop them loading)
+        self.assertEqual(re.findall(r'(\w+)\.style\.(display|visibility)=', script[0]), [('e', 'visibility')])
+        impossible = text[text.index('<section id="impossible"'):text.index('<section id="how"')]
+        self.assertEqual(re.findall(r'<h3 data-reveal>(.*?)</h3>', impossible),
+                         ['We’ve built cars that <em>drive themselves.</em>', 'Rockets that <em>launch themselves.</em>',
+                          'Factories that are <em>increasingly autonomous.</em>'])
+        # the rocket scene keeps the finished picture for the still layout and swaps to sky + rocket for the story
+        self.assertEqual(re.findall(r'<img(?: class="s-impossible__(\w+)")? src="/assets/home/([\w-]+)\.webp"', impossible),
+                         [('', 'scene-cars'), ('still', 'scene-rocket'), ('fx', 'story-rocket-sky'), ('', 'story-rocket-body'), ('', 'scene-factory')])
+        self.assertEqual(re.findall(r'(?m)^\.s-impossible\.is-story \.s-impossible__still\{(.*)\}$', text), ['display:none'])
+
+    @unittest.skipUnless(pathlib.Path(CHROME).exists(), 'needs Google Chrome')
+    def test_home_scroll_stories_respect_reduced_motion(self):
+        # real browser: the stories switch on normally and stay off when the visitor asks for less motion
+        def classes(*flags):
+            dom = subprocess.run([CHROME, '--headless=new', '--virtual-time-budget=3000', '--window-size=1512,900', *flags,
+                                  '--dump-dom', (ROOT / 'index.html').as_uri()], capture_output=True, text=True, timeout=60).stdout
+            return [a['class'] for t, a in Page(dom).tags if t == 'section' and a.get('id') in {'impossible', 'imagine'}]
+        self.assertEqual(classes(), ['s-impossible is-story', 's-imagine is-story'])
+        self.assertEqual(classes('--force-prefers-reduced-motion'), ['s-impossible', 's-imagine'])
 
     def test_home_assets_exist_and_are_used(self):
         # every /assets path the page names (markup, inline CSS, scripts) is a file; nothing in assets/home is dead
