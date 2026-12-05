@@ -491,7 +491,7 @@ function render(p,time){
  // forward flight: each scene arrives from a step back and leaves past the camera
  sc.forEach(function(e,i){var inn=i?out(seg(t,i-.4,i-.02)):1,o=i==2?0:ease(seg(t,i+.55,i+.98)),v=inn*(1-seg(o,.25,1));
   cam[i].style.transform='scale('+(lerp(.84,1,inn)+seg(t,i-.2,i+.8)*.05+o*.32)+') translateY('+(1-inn)*24+'px)';
-  vis[i]=v;e.style.opacity=v;e.style.display=v<.004?'none':''});
+  vis[i]=v;e.style.opacity=v;e.style.visibility=v<.004?'hidden':''}); // hidden, not display:none, so the lazy pictures still load ahead
  pips.forEach(function(e,i){e.classList.toggle('is-on',i===Math.min(2,Math.round(t-.15)))});
  // 1 it sees: the eye pulses, the flagged box calls for attention, work keeps moving
  if(vis[0]>0){
@@ -515,7 +515,7 @@ function render(p,time){
    blooms[j].setAttribute('r',6+bl*22);blooms[j].style.opacity=bl>0?1-bl:0})}
  // words: heading leads, body follows a beat behind
  chaps.forEach(function(c,i){var w=WIN[i],ov=seg(t,w[2],w[3]),v=(i?out(seg(t,w[0],w[1])):1)*(1-ov);
-  c.style.opacity=v;c.style.visibility=v<.004?'hidden':'visible';
+  c.style.opacity=v; // faded, never hidden: the words stay readable to screen readers
   words[i].forEach(function(el,k){var iv=i?out(seg(t,w[0]+k*.0875,w[1]+k*.0875)):1;
    el.style.transform='translate3d(0,'+((1-iv)*(40+k*14)-ov*(30+k*20))+'px,0)'})});
 }

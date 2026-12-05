@@ -197,6 +197,8 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual(len(re.findall(r"(?m)^if\(!s\|\|!Story\.ok\(\)\)return;.*\ns\.classList\.add\('is-story'\);$", script[0])), 1)
                 self.assertEqual(len(re.findall(r"\.classList\.add\('is-story'\)", script[0])), 1)
                 self.assertEqual(len(re.findall(r'(?m)^Story\.run\(', script[0])), 1)
+        # in the Imagine story only the pictures are ever hidden (and never with display:none, which would stop them loading)
+        self.assertEqual(re.findall(r'(\w+)\.style\.(display|visibility)=', script[0]), [('e', 'visibility')])
         impossible = text[text.index('<section id="impossible"'):text.index('<section id="how"')]
         self.assertEqual(re.findall(r'<h3 data-reveal>(.*?)</h3>', impossible),
                          ['We’ve built cars that <em>drive themselves.</em>', 'Rockets that <em>launch themselves.</em>',
