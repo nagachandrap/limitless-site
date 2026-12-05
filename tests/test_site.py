@@ -143,6 +143,34 @@ class SiteTest(unittest.TestCase):
                          ['order-1.webp', 'order-2.svg', 'order-3.svg', 'order-4.svg'])
         labels = {m for m in re.findall(r'<button[^>]*aria-label="([^"]+)"', section)}
         self.assertEqual(labels, {'Previous step', 'Next step'})
+        # two steps per screen; on phones only one of the two shows at a time
+        screens = section.split('<div class="order-screen')[1:]
+        self.assertEqual([len(re.findall(r'<div class="order-step">', x)) for x in screens], [2, 2, 2, 2])
+        style = text[text.index('.s-order{'):text.index('<section id="how"')]
+        phone = style[style.index('@media (max-width:820px){'):]
+        self.assertEqual(re.findall(r'(?m)^ \.js \.s-order\[data-half="0"\] \.order-step:nth-of-type\(2\),'
+                                    r'\.js \.s-order\[data-half="1"\] \.order-step:nth-of-type\(1\)\{(.*)\}$', phone), ['display:none'])
+        self.assertEqual(re.findall(r"s\.setAttribute\('data-half',(.*?)\);", section), ['p&1'])
+
+    def test_home_results_card_rounded_on_phones(self):
+        # the card image carries a light margin; on phones it must sit outside the rounded box
+        text, _ = load('/')
+        section = text[text.index('.s-results{'):text.index('<section id="results"')]
+        phone = section[section.index('@media (max-width:820px){'):]
+        card = re.findall(r'(?m)^ \.s-results__card\{(.*)\}$', phone)
+        self.assertEqual(len(card), 1)
+        self.assertEqual(sorted(d for d in card[0].split(';') if d.startswith(('border-radius', 'overflow'))),
+                         ['border-radius:24px', 'overflow:hidden'])
+        self.assertEqual(re.findall(r'(?m)^ \.s-results__card::before\{.*;top:(-\d+%);bottom:(-\d+%);background:url\(([^)]+)\) center/cover no-repeat\}$', phone),
+                         [('-16%', '-16%', '/assets/home/results-card.webp')])
+
+    def test_home_no_black_under_footer(self):
+        # the colour behind the page equals the footer's last colour, so overscroll shows no black strip
+        text, _ = load('/')
+        footer_end = re.findall(r'\.s-footer\{[^}]*background:linear-gradient\([^)]*,(#[0-9a-f]{6}) 100%\)', text)
+        self.assertEqual(len(footer_end), 1)
+        self.assertEqual(re.findall(r'(?m)^html:has\(body\.home\)\{background:(#[0-9a-f]{3,6})\}$', text), footer_end)
+        self.assertEqual(re.findall(r'(?m)^body\.home\{max-width:1920px;margin:0 auto;background:(#[0-9a-f]{3,6});', text), footer_end)
 
     def test_home_assets_exist_and_are_used(self):
         # every /assets path the page names (markup, inline CSS, scripts) is a file; nothing in assets/home is dead

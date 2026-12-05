@@ -17,8 +17,10 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 /* Home (Figma frame 264:10073): dark page; sections fade up as they scroll in */
-html:has(body.home){background:#000}
-body.home{max-width:1920px;margin:0 auto;background:#000;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+/* the colour behind the page is the footer's last colour, so nothing black shows under the footer (overscroll, phone toolbar) */
+html:has(body.home){background:#0c0837}
+@media (min-width:1921px){html:has(body.home){background:#000}} /* very wide screens: black beside the 1920 column, as before */
+body.home{max-width:1920px;margin:0 auto;background:#0c0837;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
 .js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
 .js [data-reveal].is-in{opacity:1;transform:none}
 [data-parallax]{will-change:transform}
@@ -212,6 +214,7 @@ html:not(.js) .s-order .order-btn{display:none}
  .s-order .order-btn{position:static;width:44px;height:44px}
  .s-order .order-screen,.s-order .order-screen.is-cur{position:static;opacity:1;visibility:visible;transition:none}
  .js .s-order .order-screen:not(.is-cur){display:none}
+ .js .s-order[data-half="0"] .order-step:nth-of-type(2),.js .s-order[data-half="1"] .order-step:nth-of-type(1){display:none}
  html:not(.js) .s-order .order-screen{height:auto;margin-top:32px}
  .s-order .order-art{display:none}
  .s-order .order-step{display:grid;grid-template-columns:40px 1fr;column-gap:16px;align-items:center;margin-top:28px}
@@ -248,14 +251,19 @@ html:not(.js) .s-order .order-btn{display:none}
 </section>
 <script>(function(){
  var s=document.getElementById('how');if(!s)return;
- var sc=[].slice.call(s.querySelectorAll('.order-screen')),pv=s.querySelector('.order-prev'),nx=s.querySelector('.order-next'),i=0;
- function go(k,fix){i=Math.max(0,Math.min(sc.length-1,k));
+ var sc=[].slice.call(s.querySelectorAll('.order-screen')),pv=s.querySelector('.order-prev'),nx=s.querySelector('.order-next');
+ var phone=matchMedia('(max-width:820px)'),last=sc.length*2-1,p=0; // p = step 0..7; a screen holds two steps
+ // desktop shows a whole screen (two steps), a phone shows one step at a time
+ function go(k,fix){p=Math.max(0,Math.min(last,k));var i=p>>1;
+  s.setAttribute('data-half',p&1);
   sc.forEach(function(e,j){e.classList.toggle('is-cur',j===i);e.inert=j!==i});
-  pv.hidden=i===0;nx.hidden=i===sc.length-1;
+  pv.hidden=phone.matches?p===0:i===0;nx.hidden=phone.matches?p===last:i===sc.length-1;
   if(fix)(pv.hidden?nx:nx.hidden?pv:fix).focus()}
- pv.onclick=function(){go(i-1,pv)};nx.onclick=function(){go(i+1,nx)};
+ function step(d,b){go(phone.matches?p+d:((p>>1)+d)*2,b)}
+ pv.onclick=function(){step(-1,pv)};nx.onclick=function(){step(1,nx)};
  [pv,nx].forEach(function(b){b.addEventListener('keydown',function(e){
-  if(e.key==='ArrowRight'){e.preventDefault();go(i+1,b)}else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1,b)}})});
+  if(e.key==='ArrowRight'){e.preventDefault();step(1,b)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1,b)}})});
+ phone.onchange=function(){go(p)}; // rotating or resizing re-checks which arrows show
  go(0)})();</script>
 <style>
 .s-imagine{--u:calc(min(100vw,1920px)/1512);background:#030314;color:#fff;font-family:'Fira Sans',sans-serif}
@@ -303,7 +311,9 @@ html:not(.js) .s-order .order-btn{display:none}
 .s-results__s{position:absolute;left:calc(61.1*var(--u));top:calc(391*var(--u));width:calc(1119*var(--u));margin:0;text-align:center;font:400 calc(50*var(--u))/calc(60*var(--u)) 'Fira Sans',sans-serif;letter-spacing:calc(-1*var(--u));color:#fff}
 @media (max-width:820px){
  .s-results{--u:1px;height:auto;padding:40px 20px}
- .s-results__card{position:relative;inset:auto;width:auto;height:auto;border-radius:24px;padding:56px 20px;text-align:center;background-size:cover}
+ .s-results__card{position:relative;inset:auto;width:auto;height:auto;border-radius:24px;padding:56px 20px;text-align:center;background:#4a2bff;overflow:hidden;isolation:isolate}
+ /* the image has a light margin above and below the purple card: push that margin outside the rounded box */
+ .s-results__card::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-16%;bottom:-16%;background:url(/assets/home/results-card.webp) center/cover no-repeat}
  .s-results h2,.s-results__s{position:static;width:auto}
  .s-results h2{font-size:clamp(30px,8.7vw,40px);line-height:1.2;letter-spacing:-.02em}
  .s-results__s{margin-top:32px;font-size:clamp(20px,5.6vw,28px);line-height:1.2;letter-spacing:-.02em}
