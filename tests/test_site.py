@@ -208,6 +208,54 @@ class SiteTest(unittest.TestCase):
                          [('', 'scene-cars'), ('still', 'scene-rocket'), ('fx', 'story-rocket-sky'), ('', 'story-rocket-body'), ('', 'scene-factory')])
         self.assertEqual(re.findall(r'(?m)^\.s-impossible\.is-story \.s-impossible__still\{(.*)\}$', text), ['display:none'])
 
+    def test_home_imagine_promise_order(self):
+        # runs itself, grows itself, brings out the extraordinary: words and pictures in the same order
+        text, _ = load('/')
+        imagine = text[text.index('<section id="imagine"'):text.index('<section id="results"')]
+        self.assertEqual(re.findall(r'<h3>(.*?)</h3>', imagine),
+                         ['A Business that Runs Itself', 'A Business that Grows Itself',
+                          'A Business that Brings out the Extraordinary in Everyone.'])
+        self.assertEqual(re.findall(r'src="/assets/home/(imagine-\d)\.webp"', imagine), ['imagine-1', 'imagine-3', 'imagine-2'])
+        # each picture is followed by its own signals: growth sparks second, the knowledge arc third
+        self.assertEqual(re.findall(r'imagine-(\d)\.webp|<g class="s-imagine__(sparks|run1)">', imagine),
+                         [('1', ''), ('3', ''), ('', 'sparks'), ('2', ''), ('', 'run1')])
+
+    def test_home_walkthrough_asks_for_approval_only(self):
+        # step 07: the system places the stock order itself; the person only approves
+        text, _ = load('/')
+        how = text[text.index('<section id="how"'):text.index('<section id="imagine"')]
+        self.assertEqual(re.findall(r'your next order from this client would be of 200 units\. ([^<]*?)\s*<', how), ['Approve now to avoid delays.'])
+        self.assertEqual(re.findall(r'(?i)\bplace\s+(?:stock\s+)?order\b', how), [])
+
+    def test_home_no_double_gap_above_founders_on_phones(self):
+        # the partner section ends flush, so only the founders section's own top padding separates them
+        text, _ = load('/')
+        css = text[text.index('.s-partner{'):text.index('<section id="partner"')]
+        phone = css[css.index('@media (max-width:820px){'):]
+        self.assertEqual(re.findall(r'(?m)^\.s-partner\{--u:1px;height:auto;padding:(.*)\}$', phone), ['56px 20px 0'])
+        self.assertEqual(re.findall(r'(?m)^\.s-partner__step:last-child\{(.*)\}$', phone), ['padding-bottom:0'])
+
+    @unittest.skipUnless(pathlib.Path(CHROME).exists(), 'needs Google Chrome')
+    def test_home_phone_headlines_sit_above_the_artwork(self):
+        # real browser at phone width: the first story's pictures start below the headline band; on desktop there is no band
+        def story(width):
+            dom = subprocess.run([CHROME, '--headless=new', '--virtual-time-budget=3000', '--window-size=%d,900' % width,
+                                  '--dump-dom', (ROOT / 'index.html').as_uri()], capture_output=True, text=True, timeout=60).stdout
+            tags = Page(dom).tags
+            band = [float(re.fullmatch(r'--band:\s*([\d.]+)px;?', a['style'].strip()).group(1))
+                    for _, a in tags if a.get('class') == 's-impossible__pin']
+            tops = [float(re.fullmatch(r'transform: translate\(-?[\d.]+px, (-?[\d.]+)px\) scale\([\d.]+\);', a['style'].strip()).group(1))
+                    for _, a in tags if a.get('class') == 's-impossible__art']
+            return band, tops
+        band, tops = story(500)
+        self.assertEqual(len(band), 1)
+        self.assertGreaterEqual(band[0], 84 + 16)          # below the sticky header and at least one line of headline
+        self.assertEqual(tops, [band[0]] * 3)              # every picture starts exactly at the band
+        band, tops = story(1512)
+        self.assertEqual(band, [0.0])
+        self.assertEqual(len(tops), 3)
+        self.assertTrue(all(t <= 0 for t in tops), tops)   # desktop pictures still cover the whole screen
+
     @unittest.skipUnless(pathlib.Path(CHROME).exists(), 'needs Google Chrome')
     def test_home_scroll_stories_respect_reduced_motion(self):
         # real browser: the stories switch on normally and stay off when the visitor asks for less motion
