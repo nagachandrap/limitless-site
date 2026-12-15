@@ -181,7 +181,7 @@ class SiteTest(unittest.TestCase):
         films = [v for v in page.all('video') if 'data-src' not in v]
         self.assertEqual(len(films), 1)
         v = films[0]
-        self.assertEqual((v.get('id'), v.get('src'), v.get('preload')), ('filmV', '/assets/home/vision-short.mp4', 'none'))
+        self.assertEqual((v.get('id'), v.get('src'), v.get('preload')), ('filmV', '/assets/home/vision-cta.mp4', 'none'))
         self.assertIn('controls', v)
         self.assertIn('playsinline', v)
         self.assertNotIn('autoplay', v)
