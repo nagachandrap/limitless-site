@@ -246,7 +246,7 @@ class SiteTest(unittest.TestCase):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html')]:
             for addr in re.findall(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+', f.read_text()):
                 found.setdefault(addr, set()).add(str(f.relative_to(ROOT)))
-        self.assertEqual(found, {'foundingteam@limitara.in': {'index.html', 'mkk/index.html'},
+        self.assertEqual(found, {'foundingteam@limitara.in': {'index.html'},
                                  'privacy@limitara.ai': {'index.html'}})
 
     def test_canonical_domain(self):
