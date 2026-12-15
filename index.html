@@ -1321,11 +1321,13 @@ form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
  delete data._honey;
  const btn=form.querySelector('button[type=submit]'),st=$('#wlStatus'),label=btn.textContent;
  btn.disabled=true;btn.textContent='Sending…';st.textContent='';
+ // FormSubmit can take over a minute to answer (it did for an unactivated address); give up after 20 s and offer email
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
  try{
-  const res=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+  const res=await fetch(FORM_ENDPOINT,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
    body:JSON.stringify({...data,_subject:'Partnership enquiry — '+(data.company||'unknown company'),_template:'table',_captcha:'false'})});
   const out=await res.json().catch(()=>({}));
-  if(!res.ok||out.success===false||out.success==='false')throw new Error(out.message||('HTTP '+res.status));
+  if(!res.ok||String(out.success)!=='true')throw new Error(out.message||('HTTP '+res.status));
   const done=document.createElement('div');done.className='ok';done.setAttribute('role','status');
   done.innerHTML='<div class="r"></div><h3>Thank you for reaching out.</h3><p>We’ve received your message. Our team will review your enquiry and follow up using the contact details provided.</p>';
   form.replaceChildren(done);
@@ -1335,7 +1337,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
   const subject=encodeURIComponent('Partnership enquiry — '+(data.company||'')),
    body=encodeURIComponent('Name: '+(data.name||'')+'\nCompany: '+(data.company||'')+'\nRole: '+(data.role||'')+'\nEmail: '+(data.email||'')+'\n\n'+(data.note||''));
   st.innerHTML='That didn’t send. <a href="mailto:'+TO+'?subject='+subject+'&body='+body+'">Email us directly</a>; your details are already filled in.';
- }});
+ }finally{clearTimeout(tm)}});
 
 
 requestAnimationFrame(frame);
