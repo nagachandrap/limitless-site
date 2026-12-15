@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = {'/': 'index.html', '/future/': 'future/index.html'}
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-FORM_KEY = 'WEB3FORMS-KEY-PENDING'  # Web3Forms access key: public by design, it sits in the page
+FORM_KEY = 'a40e26af-29dd-4ddb-b009-f5dcba7163b6'  # Web3Forms access key: public by design, it sits in the page
 HOME_HEADINGS = [
     ('h1', 'The Next Generation of Your Business.'),
     ('h2', 'We’ve built cars that drive themselves.'),

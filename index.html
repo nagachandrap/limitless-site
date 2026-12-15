@@ -1308,7 +1308,7 @@ film.addEventListener('click',e=>{if(e.target===film)closeFilm()});
 film.addEventListener('keydown',e=>{if(e.key==='Escape')closeFilm()});
 
 /* waitlist form: Web3Forms emails it to the founding team's inbox; success is shown only once Web3Forms confirms. The key is public by design */
-const form=$('#wl'),TO='foundingteam@limitara.ai',KEY='WEB3FORMS-KEY-PENDING',FORM_ENDPOINT='https://api.web3forms.com/submit';
+const form=$('#wl'),TO='foundingteam@limitara.ai',KEY='a40e26af-29dd-4ddb-b009-f5dcba7163b6',FORM_ENDPOINT='https://api.web3forms.com/submit';
 form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
  const chk=(id,eid,msg,test)=>{const f=$('#'+id),er=$('#'+eid),okv=test(f.value.trim());er.textContent=okv?'':msg;f.setAttribute('aria-invalid',okv?'false':'true');if(!okv&&!bad)bad=f};
  chk('f-name','e-name','Please add your name.',v=>v.length>1);
