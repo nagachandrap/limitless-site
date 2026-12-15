@@ -1307,8 +1307,8 @@ fx.addEventListener('click',closeFilm);
 film.addEventListener('click',e=>{if(e.target===film)closeFilm()});
 film.addEventListener('keydown',e=>{if(e.key==='Escape')closeFilm()});
 
-/* waitlist form: FormSubmit relays it to the founding team's inbox; success is shown only once they confirm */
-const form=$('#wl'),TO='foundingteam@limitara.ai',FORM_ENDPOINT='https://formsubmit.co/ajax/'+TO;
+/* waitlist form: Web3Forms emails it to the founding team's inbox; success is shown only once Web3Forms confirms. The key is public by design */
+const form=$('#wl'),TO='foundingteam@limitara.ai',KEY='a40e26af-29dd-4ddb-b009-f5dcba7163b6',FORM_ENDPOINT='https://api.web3forms.com/submit';
 form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
  const chk=(id,eid,msg,test)=>{const f=$('#'+id),er=$('#'+eid),okv=test(f.value.trim());er.textContent=okv?'':msg;f.setAttribute('aria-invalid',okv?'false':'true');if(!okv&&!bad)bad=f};
  chk('f-name','e-name','Please add your name.',v=>v.length>1);
@@ -1321,11 +1321,11 @@ form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
  delete data._honey;
  const btn=form.querySelector('button[type=submit]'),st=$('#wlStatus'),label=btn.textContent;
  btn.disabled=true;btn.textContent='Sending…';st.textContent='';
- // FormSubmit can take over a minute to answer (it did for an unactivated address); give up after 20 s and offer email
+ // never leave the visitor on "Sending…": if the form service hasn't answered in 20 s, offer email instead
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
  try{
   const res=await fetch(FORM_ENDPOINT,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
-   body:JSON.stringify({...data,_subject:'Partnership enquiry — '+(data.company||'unknown company'),_template:'table',_captcha:'false'})});
+   body:JSON.stringify({...data,access_key:KEY,subject:'Partnership enquiry — '+(data.company||'unknown company'),from_name:'Limitara website'})});
   const out=await res.json().catch(()=>({}));
   if(!res.ok||String(out.success)!=='true')throw new Error(out.message||('HTTP '+res.status));
   const done=document.createElement('div');done.className='ok';done.setAttribute('role','status');

@@ -1,10 +1,12 @@
 """Static checks for the built site. Run: python3 -m unittest discover tests"""
-import functools, http.server, pathlib, re, shutil, subprocess, tempfile, threading, unittest
+import functools, http.server, json, pathlib, re, shutil, subprocess, tempfile, threading, unittest
+from html import unescape
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = {'/': 'index.html', '/future/': 'future/index.html'}
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+FORM_KEY = 'a40e26af-29dd-4ddb-b009-f5dcba7163b6'  # Web3Forms access key: public by design, it sits in the page
 HOME_HEADINGS = [
     ('h1', 'The Next Generation of Your Business.'),
     ('h2', 'We’ve built cars that drive themselves.'),
@@ -229,24 +231,27 @@ class SiteTest(unittest.TestCase):
         self.assertIn('controls', v)
         self.assertIn('playsinline', v)
 
-    def test_contact_form_posts_to_formsubmit(self):
-        _, page = load('/')
+    def test_contact_form_posts_to_web3forms(self):
+        text, page = load('/')
         js = '\n'.join(page.scripts)
-        self.assertRegex(js, r"""['"]https://formsubmit\.co/ajax/['"]""")
-        self.assertRegex(js, r"""['"]foundingteam@limitara\.ai['"]""")
+        self.assertEqual(re.findall(r"const form=\$\('#wl'\),TO='([^']*)',KEY='([^']*)',FORM_ENDPOINT='([^']*)';", js),
+                         [('foundingteam@limitara.ai', FORM_KEY, 'https://api.web3forms.com/submit')])
+        self.assertEqual(re.findall(r'(?i)formsubmit', text), [])
         forms = page.all('form')
         self.assertEqual(len(forms), 1)
         names = [a.get('name') for t, a in page.tags if t in {'input', 'textarea'}]
         self.assertEqual(names, ['name', 'company', 'role', 'email', 'note', '_honey'])
 
     def test_contact_form_outcomes(self):
-        # the real page in a real browser, with FormSubmit's reply stubbed: "Thank you" only on an explicit success,
-        # the email fallback on anything else, and never stuck on "Sending…" when FormSubmit doesn't answer
+        # the real page in a real browser, with Web3Forms' documented replies stubbed: "Thank you" only on an explicit
+        # success, the email fallback on anything else, and never stuck on "Sending…" when the service doesn't answer
         replies = {
             'no answer': "new Promise((_,no)=>o.signal&&o.signal.addEventListener('abort',()=>no(new DOMException('aborted','AbortError'))))",
-            'needs activation': """Promise.resolve(new Response('{"success":"false","message":"This form needs Activation."}'))""",
+            'rejected': """Promise.resolve(new Response('{"success":false,"body":{"message":"Invalid access key"}}',{status:400}))""",
+            'rate limited': """Promise.resolve(new Response('{"success":false,"message":"Too may requests. Please try later!"}',{status:429}))""",
+            'server error': """Promise.resolve(new Response('{"statusCode":500,"error":"Something went wrong on server."}',{status:500}))""",
             'unreadable': "Promise.resolve(new Response('<html>busy</html>'))",
-            'success': """Promise.resolve(new Response('{"success":"true","message":"The form was submitted successfully."}'))""",
+            'success': """Promise.resolve(new Response('{"success":true,"body":{"data":{},"message":"Email sent successfully!"}}'))""",
         }
         page = (ROOT / 'index.html').read_text()
         tmp = pathlib.Path(tempfile.mkdtemp())
@@ -255,7 +260,7 @@ class SiteTest(unittest.TestCase):
         def outcome(reply):
             # the 20 s limit is recorded and shortened so the run stays quick
             stub = ('<script>const _st=setTimeout;window.setTimeout=(f,d,...a)=>{if(d===20000){document.documentElement.dataset.limit=d;d=30}'
-                    'return _st(f,d,...a)};window.fetch=(u,o)=>{document.documentElement.dataset.posted=u;return %s}</script>' % reply)
+                    'return _st(f,d,...a)};window.fetch=(u,o)=>{document.documentElement.dataset.posted=u;document.documentElement.dataset.body=o.body;return %s}</script>' % reply)
             fill = ("<script>for(const[id,v]of[['f-name','Test Person'],['f-co','Acme'],['f-role','COO'],['f-mail','test@example.com']])"
                     "document.getElementById(id).value=v;document.getElementById('wl').requestSubmit()</script>")
             self.assertEqual((page.count('<head>'), page.count('</body>')), (1, 1))
@@ -267,6 +272,7 @@ class SiteTest(unittest.TestCase):
             status = re.search(r'(?s)id="wlStatus"[^>]*>(.*?)</p>', dom)
             button = re.search(r'<button class="btn" type="submit"[^>]*>([^<]*)</button>', dom)
             return {'posted': re.search(r'data-posted="([^"]*)"', root).group(1),
+                    'body': json.loads(unescape(re.search(r'data-body="([^"]*)"', root).group(1))),
                     'limit': re.search(r'data-limit="([^"]*)"', root).group(1),
                     'button': button and button.group(1),
                     'status': status and re.sub(r'<a href="mailto:([^?"]*)[^"]*">', r'<a mailto:\1>', status.group(1)),
@@ -277,7 +283,10 @@ class SiteTest(unittest.TestCase):
         for name, reply in replies.items():
             with self.subTest(reply=name):
                 got = outcome(reply)
-                self.assertEqual((got['posted'], got['limit']), ('https://formsubmit.co/ajax/foundingteam@limitara.ai', '20000'))
+                self.assertEqual((got['posted'], got['limit']), ('https://api.web3forms.com/submit', '20000'))
+                self.assertEqual(got['body'], {'name': 'Test Person', 'company': 'Acme', 'role': 'COO', 'email': 'test@example.com',
+                                               'note': '', 'access_key': FORM_KEY, 'subject': 'Partnership enquiry — Acme',
+                                               'from_name': 'Limitara website'})
                 if name == 'success':
                     self.assertEqual((got['thanks'], got['button'], got['status']), (['Thank you for reaching out.'], None, None))
                 else:
