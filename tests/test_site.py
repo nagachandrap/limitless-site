@@ -1,5 +1,5 @@
 """Static checks for the built site. Run: python3 -m unittest discover tests"""
-import functools, http.server, pathlib, re, subprocess, threading, unittest
+import functools, http.server, pathlib, re, shutil, subprocess, tempfile, threading, unittest
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -233,23 +233,67 @@ class SiteTest(unittest.TestCase):
         _, page = load('/')
         js = '\n'.join(page.scripts)
         self.assertRegex(js, r"""['"]https://formsubmit\.co/ajax/['"]""")
-        self.assertRegex(js, r"""['"]foundingteam@limitara\.in['"]""")
+        self.assertRegex(js, r"""['"]foundingteam@limitara\.ai['"]""")
         forms = page.all('form')
         self.assertEqual(len(forms), 1)
         names = [a.get('name') for t, a in page.tags if t in {'input', 'textarea'}]
         self.assertEqual(names, ['name', 'company', 'role', 'email', 'note', '_honey'])
+
+    def test_contact_form_outcomes(self):
+        # the real page in a real browser, with FormSubmit's reply stubbed: "Thank you" only on an explicit success,
+        # the email fallback on anything else, and never stuck on "Sending…" when FormSubmit doesn't answer
+        replies = {
+            'no answer': "new Promise((_,no)=>o.signal&&o.signal.addEventListener('abort',()=>no(new DOMException('aborted','AbortError'))))",
+            'needs activation': """Promise.resolve(new Response('{"success":"false","message":"This form needs Activation."}'))""",
+            'unreadable': "Promise.resolve(new Response('<html>busy</html>'))",
+            'success': """Promise.resolve(new Response('{"success":"true","message":"The form was submitted successfully."}'))""",
+        }
+        page = (ROOT / 'index.html').read_text()
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+
+        def outcome(reply):
+            # the 20 s limit is recorded and shortened so the run stays quick
+            stub = ('<script>const _st=setTimeout;window.setTimeout=(f,d,...a)=>{if(d===20000){document.documentElement.dataset.limit=d;d=30}'
+                    'return _st(f,d,...a)};window.fetch=(u,o)=>{document.documentElement.dataset.posted=u;return %s}</script>' % reply)
+            fill = ("<script>for(const[id,v]of[['f-name','Test Person'],['f-co','Acme'],['f-role','COO'],['f-mail','test@example.com']])"
+                    "document.getElementById(id).value=v;document.getElementById('wl').requestSubmit()</script>")
+            self.assertEqual((page.count('<head>'), page.count('</body>')), (1, 1))
+            f = tmp / 'index.html'
+            f.write_text(page.replace('<head>', '<head>' + stub).replace('</body>', fill + '</body>'))
+            dom = subprocess.run([CHROME, '--headless=new', '--virtual-time-budget=4000', '--dump-dom', f.as_uri()],
+                                 capture_output=True, text=True, timeout=60).stdout
+            root = re.search(r'<html[^>]*>', dom).group(0)
+            status = re.search(r'(?s)id="wlStatus"[^>]*>(.*?)</p>', dom)
+            button = re.search(r'<button class="btn" type="submit"[^>]*>([^<]*)</button>', dom)
+            return {'posted': re.search(r'data-posted="([^"]*)"', root).group(1),
+                    'limit': re.search(r'data-limit="([^"]*)"', root).group(1),
+                    'button': button and button.group(1),
+                    'status': status and re.sub(r'<a href="mailto:([^?"]*)[^"]*">', r'<a mailto:\1>', status.group(1)),
+                    'thanks': re.findall(r'<div class="ok" role="status"><div class="r"></div><h3>(Thank you for reaching out\.)</h3>', dom)}
+
+        fallback = ('That didn’t send. <a mailto:foundingteam@limitara.ai>Email us directly</a>; '
+                    'your details are already filled in.')
+        for name, reply in replies.items():
+            with self.subTest(reply=name):
+                got = outcome(reply)
+                self.assertEqual((got['posted'], got['limit']), ('https://formsubmit.co/ajax/foundingteam@limitara.ai', '20000'))
+                if name == 'success':
+                    self.assertEqual((got['thanks'], got['button'], got['status']), (['Thank you for reaching out.'], None, None))
+                else:
+                    self.assertEqual((got['thanks'], got['button'], got['status']), ([], 'Join the Waitlist', fallback))
 
     def test_no_old_domain(self):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
             self.assertNotIn('limitless-enterprise', f.read_text(), f)
 
     def test_email_addresses(self):
-        # the website is limitara.ai, but mail goes to limitara.in; privacy@limitara.ai is the one exception
+        # the site names exactly two addresses: the form's recipient and the privacy contact
         found = {}
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html')]:
             for addr in re.findall(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+', f.read_text()):
                 found.setdefault(addr, set()).add(str(f.relative_to(ROOT)))
-        self.assertEqual(found, {'foundingteam@limitara.in': {'index.html'},
+        self.assertEqual(found, {'foundingteam@limitara.ai': {'index.html'},
                                  'privacy@limitara.ai': {'index.html'}})
 
     def test_canonical_domain(self):
