@@ -359,32 +359,43 @@ class SiteTest(unittest.TestCase):
                     self.assertEqual((got['thanks'], got['button'], got['status']), ([], 'Join the Waitlist', fallback))
 
     def test_phone_scenes_finish_at_their_stop(self):
-        # on a phone each scene rests at its snap stop; its drawing must be complete there (at the old halfway stop
-        # the four ₹ boxes and the ₹8–16 Cr card never appeared, and "grows itself" was a line and three dots short).
-        # It waits 3 s first: the page lays its stops out again just after load, and a jump made before that is pulled back
-        got = run_in_chrome(serve_root(self) + '/', """async()=>{await new Promise(r=>setTimeout(r,3000));const sec=document.getElementById('imagine'),m=[...sec.querySelectorAll('.snapm')],
-          at=i=>{scrollTo(0,sec.getBoundingClientRect().top+scrollY+parseFloat(m[i].style.top));return new Promise(r=>setTimeout(r,1500))},R={w:innerWidth,stops:m.length};
-          await at(1);R.growLeft=[...document.querySelectorAll('#im2 .br,#im2 .nd,#im2 .ndc')].filter(e=>e.classList.contains('br')?+e.style.strokeDashoffset>.001:+e.style.opacity<.999).length;
-          await at(3);const s4=document.getElementById('im4');R.red=s4.querySelectorAll('.cg.on').length;R.card=s4.querySelector('.m4c').classList.contains('on');
-          R.label=s4.querySelector('.m4n').textContent;R.snapped=Math.abs(scrollY-(sec.getBoundingClientRect().top+scrollY+parseFloat(m[3].style.top)))<2;return R}""", 375, 812)
-        self.assertEqual(got, {'w': 375, 'stops': 4, 'growLeft': 0, 'red': 4, 'card': True, 'label': '₹8–16 Cr', 'snapped': True})
+        # on a phone each of the eight scenes rests at its snap stop 80% of the way through, alone on screen, with its
+        # drawing complete (at the old halfway stop the four ₹ boxes and the ₹8–16 Cr card never appeared). It must hold
+        # when iPhone Safari hides its toolbar: the screen grows ~90px while the page layout (sized in svh) stays put,
+        # which is simulated by raising innerHeight after the stops are laid out. It waits 3 s first: on load the page
+        # removes and re-adds its stops, and anyone resting on a stop at that moment is moved off it (an existing issue)
+        stops = [[story, i, 0.8, ','.join('1' if k == i else '0' for k in range(4))] for story in ('future', 'imagine') for i in range(4)]
+        for toolbar in (0, 90):
+            got = run_in_chrome(serve_root(self) + '/', """async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));await w(3000);
+              if(%d){const h=innerHeight+%d;Object.defineProperty(window,'innerHeight',{get:()=>h,configurable:true})}
+              const R={w:innerWidth,stops:[]};
+              for(const id of ['future','imagine']){const sec=document.getElementById(id),sc=[...sec.querySelectorAll('.scene')],m=[...sec.querySelectorAll('.snapm')];
+                for(let i=0;i<m.length;i++){scrollTo(0,m[i].getBoundingClientRect().top+scrollY);await w(1300);
+                  R.stops.push([id,i,Math.round(+sc[i].style.getPropertyValue('--t')*100)/100,sc.map(e=>+e.style.opacity).join(',')]);
+                  if(id==='imagine'&&i===1)R.growLeft=[...document.querySelectorAll('#im2 .br,#im2 .nd,#im2 .ndc')]
+                    .filter(e=>e.classList.contains('br')?+e.style.strokeDashoffset>.001:+e.style.opacity<.999).length;
+                  if(id==='imagine'&&i===3){const s4=document.getElementById('im4');R.red=s4.querySelectorAll('.cg.on').length;
+                    R.card=s4.querySelector('.m4c').classList.contains('on');R.label=s4.querySelector('.m4n').textContent}}}
+              return R}""" % (toolbar, toolbar), 375, 812)
+            self.assertEqual(got, {'w': 375, 'stops': stops, 'growLeft': 0, 'red': 4, 'card': True, 'label': '₹8–16 Cr'}, toolbar)
 
     def test_partner_steps_go_to_four_and_back(self):
-        # four cards and no hidden copies; the arrow keys stop at Step 4 with it fully in view; when the pause after the
-        # last key press ends (12 s) it rests at Step 4 (4 s), then slides back towards Step 1 instead of on to a copy of it
+        # four cards and no hidden copies; the arrow keys stop at Step 1 and at Step 4 with it fully in view (on a phone,
+        # Steps 2 and 3 line up with the left edge as Step 1 does); when the pause after the last key press ends (12 s)
+        # it rests at Step 4 (4 s), then slides back towards Step 1 instead of on to a copy of it
         for width, height in [(375, 812), (1440, 900)]:
             got = run_in_chrome(serve_root(self) + '/', """async()=>{const rail=document.querySelector('.p-rail'),tr=document.getElementById('pTrack'),
               w=ms=>new Promise(r=>setTimeout(r,ms)),X=()=>-parseFloat(tr.style.transform.slice(12)),
               dot=()=>[...document.querySelectorAll('.p-dots button')].findIndex(d=>d.getAttribute('aria-current')==='true'),
               key=k=>rail.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
               rail.scrollIntoView({block:'center'});await w(500);const R={cards:tr.children.length,start:X()};
-              key('ArrowLeft');await w(900);R.leftAtStart=X();
-              for(let i=0;i<5;i++){key('ArrowRight');await w(900)}
+              key('ArrowLeft');await w(900);R.leftAtStart=X();const c0=tr.children[0].getBoundingClientRect().left;
+              for(let i=0;i<5;i++){key('ArrowRight');await w(900);if(innerWidth<700&&i<2)R['step'+(i+2)+'Left']=Math.round(tr.children[i+1].getBoundingClientRect().left-c0)}
               const c4=tr.children[tr.children.length-1].getBoundingClientRect(),rr=rail.getBoundingClientRect();
               R.dot=dot();R.fourInView=c4.left>=rr.left&&c4.right<=rr.right+.5;const end=X();R.endMoved=end>0;
               await w(13500);R.stillAtEnd=X()===end;await w(5000);const back=X();R.movedBack=back<end&&back>0;return R}""", width, height)
             self.assertEqual(got, {'cards': 4, 'start': 0, 'leftAtStart': 0, 'dot': 3, 'fourInView': True, 'endMoved': True,
-                                   'stillAtEnd': True, 'movedBack': True}, width)
+                                   'stillAtEnd': True, 'movedBack': True, **({'step2Left': 0, 'step3Left': 0} if width < 700 else {})}, width)
 
     def test_privacy_policy_address_opens_the_policy(self):
         text = (ROOT / 'privacy-policy/index.html').read_text()
