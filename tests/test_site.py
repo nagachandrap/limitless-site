@@ -230,7 +230,7 @@ class SiteTest(unittest.TestCase):
         _, page = load('/')
         js = '\n'.join(page.scripts)
         self.assertRegex(js, r"""['"]https://formsubmit\.co/ajax/['"]""")
-        self.assertRegex(js, r"""['"]foundingteam@limitara\.ai['"]""")
+        self.assertRegex(js, r"""['"]foundingteam@limitara\.in['"]""")
         forms = page.all('form')
         self.assertEqual(len(forms), 1)
         names = [a.get('name') for t, a in page.tags if t in {'input', 'textarea'}]
@@ -239,6 +239,15 @@ class SiteTest(unittest.TestCase):
     def test_no_old_domain(self):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
             self.assertNotIn('limitless-enterprise', f.read_text(), f)
+
+    def test_email_addresses(self):
+        # the website is limitara.ai, but mail goes to limitara.in; privacy@limitara.ai is the one exception
+        found = {}
+        for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html')]:
+            for addr in re.findall(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+', f.read_text()):
+                found.setdefault(addr, set()).add(str(f.relative_to(ROOT)))
+        self.assertEqual(found, {'foundingteam@limitara.in': {'index.html', 'mkk/index.html'},
+                                 'privacy@limitara.ai': {'index.html'}})
 
     def test_canonical_domain(self):
         self.assertEqual((ROOT / 'CNAME').read_text().strip(), 'limitara.ai')
