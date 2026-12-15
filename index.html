@@ -586,7 +586,7 @@ html.rm .pc[aria-hidden]{display:none}
   <p class="promise">Understand the business. Connect what exists. Build what is missing. Take responsibility for agreed delivery and results.</p>
  </div>
  <div class="p-rail" role="region" aria-label="How a partnership runs, in four steps" tabindex="0">
-  <div class="p-track" id="pTrack"><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-1.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 1</p><h3 class="pc-t">Discovery Day</h3><p class="pc-s">We walk your floor and learn how your business actually runs.</p></article><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-2.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 2</p><h3 class="pc-t">See Your Future</h3><p class="pc-s">We map the gaps, design your organization’s future and show you the roadmap to get there.</p></article><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-3.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 3</p><h3 class="pc-t">Build</h3><p class="pc-s">We connect the systems you already run and build what’s missing.</p></article><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-4.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 4</p><h3 class="pc-t">Own the Outcomes</h3><p class="pc-s">We stay through adoption, accountable for the results we agreed.</p></article><article class="pc" aria-hidden="true"><figure class="pc-ph"><img src="/assets/home/partner-1.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 1</p><p class="pc-t">Discovery Day</p><p class="pc-s">We walk your floor and learn how your business actually runs.</p></article><article class="pc" aria-hidden="true"><figure class="pc-ph"><img src="/assets/home/partner-2.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 2</p><p class="pc-t">See Your Future</p><p class="pc-s">We map the gaps, design your organization’s future and show you the roadmap to get there.</p></article><article class="pc" aria-hidden="true"><figure class="pc-ph"><img src="/assets/home/partner-3.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 3</p><p class="pc-t">Build</p><p class="pc-s">We connect the systems you already run and build what’s missing.</p></article><article class="pc" aria-hidden="true"><figure class="pc-ph"><img src="/assets/home/partner-4.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 4</p><p class="pc-t">Own the Outcomes</p><p class="pc-s">We stay through adoption, accountable for the results we agreed.</p></article></div>
+  <div class="p-track" id="pTrack"><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-1.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 1</p><h3 class="pc-t">Discovery Day</h3><p class="pc-s">We walk your floor and learn how your business actually runs.</p></article><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-2.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 2</p><h3 class="pc-t">See Your Future</h3><p class="pc-s">We map the gaps, design your organization’s future and show you the roadmap to get there.</p></article><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-3.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 3</p><h3 class="pc-t">Build</h3><p class="pc-s">We connect the systems you already run and build what’s missing.</p></article><article class="pc"><figure class="pc-ph"><img src="/assets/home/partner-4.jpg" alt="" loading="lazy" decoding="async"></figure><p class="pc-step">Step 4</p><h3 class="pc-t">Own the Outcomes</h3><p class="pc-s">We stay through adoption, accountable for the results we agreed.</p></article></div>
  </div>
  <div class="p-dots" role="group" aria-label="Choose a step"><button type="button" aria-label="Step 1: Discovery Day"></button><button type="button" aria-label="Step 2: See Your Future"></button><button type="button" aria-label="Step 3: Build"></button><button type="button" aria-label="Step 4: Own the Outcomes"></button></div>
 </section>
@@ -1341,43 +1341,46 @@ form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
 
 
 requestAnimationFrame(frame);
+/* partner steps: run 1→4, rest, then back 4→1; nothing wraps round */
 {const rail=$('.p-rail'),tr=$('#pTrack'),dots=$$('.p-dots button');
- if(rail&&tr){const cards=$$('.pc',tr);let x=0,half=1,step=1,on=false,hover=false,hold=0,startAt=0,last=0,tw=null;
-  const meas=()=>{half=cards[4].offsetLeft-cards[0].offsetLeft;step=cards[1].offsetLeft-cards[0].offsetLeft};
-  const cur=()=>Math.round(((x%half)+half)%half/step)%4;
+ if(rail&&tr){const cards=$$('.pc',tr),N=cards.length-1;let x=0,max=0,step=1,dir=1,on=false,hover=false,hold=0,startAt=0,last=0,tw=null;
+  const meas=()=>{const c=cards[N],pad=parseFloat(getComputedStyle(rail).paddingLeft)||0;step=cards[1].offsetLeft-cards[0].offsetLeft;
+   max=Math.max(0,Math.min(N*step,c.offsetLeft+c.offsetWidth+2*pad-rail.clientWidth));x=Math.min(x,max)};
+  const cur=()=>max?Math.round(x/max*N):0;
   const paint=()=>{tr.style.transform=`translate3d(${(-x).toFixed(1)}px,0,0)`;const c=cur();dots.forEach((d,i)=>d.setAttribute('aria-current',i===c?'true':'false'))};
-  const go=i=>{let tgt=i*step;const base=Math.floor(x/half)*half;tgt+=base;if(tgt-x>half/2)tgt-=half;if(x-tgt>half/2)tgt+=half;
+  const go=i=>{const tgt=max*i/N;
    hold=performance.now()+12000;if(RM){x=tgt;paint();return}tw={a:x,b:tgt,t0:performance.now(),d:650}};
   dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));
-  rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go((cur()+(e.key==='ArrowRight'?1:3))%4)}});
+  rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(Math.max(0,Math.min(N,cur()+(e.key==='ArrowRight'?1:-1))))}});
   rail.addEventListener('pointerenter',()=>hover=true);rail.addEventListener('pointerleave',()=>hover=false);
   /* swipe, drag and horizontal trackpad scroll: follow the finger, then settle on the nearest card */
-  const norm=v=>((v%half)+half)%half;
-  const snap=(vel,dir)=>{const f=norm(x)/step;const i=Math.abs(vel)>.3&&dir?(dir>0?Math.ceil(f-.02):Math.floor(f+.02)):Math.round(f);go(((i%4)+4)%4)};
+  const clampX=v=>Math.max(0,Math.min(max,v));
+  const snap=(vel,dir)=>{const f=max?x/max*N:0;const i=Math.abs(vel)>.3&&dir?(dir>0?Math.ceil(f-.02):Math.floor(f+.02)):Math.round(f);go(Math.max(0,Math.min(N,i)))};
   let drag=null,wt=0;
   rail.addEventListener('dragstart',e=>e.preventDefault());
   rail.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x0:x,lx:e.clientX,lt:e.timeStamp,v:0,moved:false}});
   rail.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
    if(!drag.moved){if(Math.abs(dx)<6)return;if(Math.abs(dy)>Math.abs(dx)){drag=null;return}
     drag.moved=true;drag.x0=x;drag.sx=e.clientX;tw=null;hold=Infinity;rail.classList.add('drag');try{rail.setPointerCapture(e.pointerId)}catch(_){}}
-   x=norm(drag.x0-(e.clientX-drag.sx));const dt=e.timeStamp-drag.lt;if(dt>0){drag.v=(e.clientX-drag.lx)/dt;drag.lx=e.clientX;drag.lt=e.timeStamp}paint()});
+   x=clampX(drag.x0-(e.clientX-drag.sx));const dt=e.timeStamp-drag.lt;if(dt>0){drag.v=(e.clientX-drag.lx)/dt;drag.lx=e.clientX;drag.lt=e.timeStamp}paint()});
   const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;rail.classList.remove('drag');
    if(d.moved){hold=performance.now()+12000;snap(-d.v,-(d.lx-d.sx))}};
   rail.addEventListener('pointerup',end);rail.addEventListener('pointercancel',end);
   rail.addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(e.shiftKey?e.deltaY:0);if(!d)return;
-   e.preventDefault();tw=null;hold=Infinity;x=norm(x+d*(e.deltaMode===1?32:1));paint();clearTimeout(wt);wt=setTimeout(()=>{hold=performance.now()+12000;snap(0,0)},160)},{passive:false});
+   e.preventDefault();tw=null;hold=Infinity;x=clampX(x+d*(e.deltaMode===1?32:1));paint();clearTimeout(wt);wt=setTimeout(()=>{hold=performance.now()+12000;snap(0,0)},160)},{passive:false});
   const loop=t=>{const dt=last?Math.min(t-last,64):0;last=t;
    if(tw){const k=Math.min(1,(t-tw.t0)/tw.d),e=1-Math.pow(1-k,3);x=tw.a+(tw.b-tw.a)*e;if(k>=1)tw=null}
-   else if(on&&!RM&&!hover&&t>hold&&t>startAt)x+=dt*half/90000;
-   if(x>=half)x-=half;if(x<0)x+=half;paint();requestAnimationFrame(loop)};
+   else if(on&&!RM&&!hover&&t>hold&&t>startAt&&max>0){x+=dir*dt*step/22500;
+    if(dir>0&&x>=max){x=max;dir=-1;hold=t+4000}else if(dir<0&&x<=0){x=0;dir=1;hold=t+4000}}
+   paint();requestAnimationFrame(loop)};
   meas();addEventListener('resize',()=>{meas();paint()});
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!on){on=true;startAt=performance.now()+1600}else if(!e.isIntersecting&&on){on=false;x=0;tw=null;hold=0}}),{threshold:.3}).observe(rail);else on=true;
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!on){on=true;startAt=performance.now()+1600}else if(!e.isIntersecting&&on){on=false;x=0;dir=1;tw=null;hold=0}}),{threshold:.3}).observe(rail);else on=true;
   paint();requestAnimationFrame(loop)}}
-/* phones: one section per screen. Every section is a snap stop, and each scene inside the two scroll stories gets its own stop */
+/* phones: one section per screen. Every section is a snap stop, and each scene inside the two scroll stories gets its own stop, 80% of the way through, once its drawing has finished */
 {const Q=matchMedia('(max-width:700px)');let lastW=0,t=0;
  const marks=()=>{lastW=innerWidth;$$('.snapm').forEach(e=>e.remove());if(!Q.matches||RM)return;const vh=innerHeight;
   for(const sec of $$('.story')){const n=parseInt(sec.style.getPropertyValue('--n'))||4,span=sec.offsetHeight-vh;
-   for(let i=0;i<n;i++){const m=document.createElement('i');m.className='snapm';m.setAttribute('aria-hidden','true');m.style.top=Math.round((i+.5)/n*span)+'px';sec.appendChild(m)}}};
+   for(let i=0;i<n;i++){const m=document.createElement('i');m.className='snapm';m.setAttribute('aria-hidden','true');m.style.top=Math.round((i+.8)/n*span)+'px';sec.appendChild(m)}}};
  marks();addEventListener('load',marks);
  addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)<2)return;clearTimeout(t);t=setTimeout(marks,200)});
  if(Q.addEventListener)Q.addEventListener('change',marks)}

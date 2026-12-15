@@ -1,5 +1,5 @@
 """Static checks for the built site. Run: python3 -m unittest discover tests"""
-import functools, http.server, json, pathlib, re, shutil, subprocess, tempfile, threading, unittest
+import functools, http.server, json, os, pathlib, re, shutil, subprocess, tempfile, threading, time, unittest
 from html import unescape
 from html.parser import HTMLParser
 
@@ -17,6 +17,72 @@ HOME_HEADINGS = [
     ('h2', 'Raised in a factory. Engineered at scale.'),
     ('h2', 'You built something extraordinary.'),
 ]
+
+
+def serve_root(test):
+    """Serve the site folder over http, as GitHub Pages does, for the length of one test; returns its base URL."""
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    test.addCleanup(server.server_close)
+    test.addCleanup(server.shutdown)
+    return 'http://127.0.0.1:%d' % server.server_port
+
+
+def run_in_chrome(url, expr, width, height, timeout=120, settle=0):
+    """Open url in headless Chrome at width x height (a phone below 700) and return what the async JS expression
+    `expr` resolves to. Unlike --dump-dom with virtual time, this runs in real time, so animation frames (which drive
+    the scroll scenes and the partner steps) actually run. Talks to Chrome over --remote-debugging-pipe (fds 3, 4)."""
+    to_chrome_r, to_chrome_w = os.pipe()
+    from_chrome_r, from_chrome_w = os.pipe()
+    profile = tempfile.mkdtemp()
+
+    def fds():
+        os.dup2(to_chrome_r, 3)
+        os.dup2(from_chrome_w, 4)
+    proc = subprocess.Popen([CHROME, '--headless=new', '--remote-debugging-pipe', '--no-first-run', '--user-data-dir=' + profile, 'about:blank'],
+                            pass_fds=(3, 4), preexec_fn=fds, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.close(to_chrome_r)
+    os.close(from_chrome_w)
+    out, inp, buf, n = os.fdopen(to_chrome_w, 'wb'), os.fdopen(from_chrome_r, 'rb'), b'', 0
+
+    def call(method, params=None, session=None):
+        nonlocal buf, n
+        n += 1
+        out.write(json.dumps({'id': n, 'method': method, 'params': params or {}, **({'sessionId': session} if session else {})}).encode() + b'\0')
+        out.flush()
+        while True:
+            while b'\0' not in buf:
+                chunk = inp.read1(65536)
+                if not chunk:
+                    raise RuntimeError('Chrome closed the pipe')
+                buf += chunk
+            raw, buf = buf.split(b'\0', 1)
+            reply = json.loads(raw)
+            if reply.get('id') == n:
+                if 'error' in reply:
+                    raise RuntimeError(reply['error'])
+                return reply['result']
+    try:
+        target = call('Target.createTarget', {'url': 'about:blank'})['targetId']
+        s = call('Target.attachToTarget', {'targetId': target, 'flatten': True})['sessionId']
+        call('Emulation.setDeviceMetricsOverride', {'width': width, 'height': height, 'deviceScaleFactor': 1, 'mobile': width < 700}, s)
+        call('Page.navigate', {'url': url}, s)
+        time.sleep(settle)  # a page that redirects at once: let it land before running expr
+        res = call('Runtime.evaluate', {'expression': "(async()=>{await new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r));"
+                                                      "return await (" + expr + ")()})()",
+                                        'awaitPromise': True, 'returnByValue': True, 'timeout': timeout * 1000}, s)
+        if 'exceptionDetails' in res:
+            raise RuntimeError(res['exceptionDetails'])
+        return res['result'].get('value')
+    finally:
+        proc.kill()
+        proc.wait()
+        out.close()
+        inp.close()
+        shutil.rmtree(profile, ignore_errors=True)
 
 
 class Page(HTMLParser):
@@ -291,6 +357,43 @@ class SiteTest(unittest.TestCase):
                     self.assertEqual((got['thanks'], got['button'], got['status']), (['Thank you for reaching out.'], None, None))
                 else:
                     self.assertEqual((got['thanks'], got['button'], got['status']), ([], 'Join the Waitlist', fallback))
+
+    def test_phone_scenes_finish_at_their_stop(self):
+        # on a phone each scene rests at its snap stop; its drawing must be complete there (at the old halfway stop
+        # the four ₹ boxes and the ₹8–16 Cr card never appeared, and "grows itself" was a line and three dots short).
+        # It waits 3 s first: the page lays its stops out again just after load, and a jump made before that is pulled back
+        got = run_in_chrome(serve_root(self) + '/', """async()=>{await new Promise(r=>setTimeout(r,3000));const sec=document.getElementById('imagine'),m=[...sec.querySelectorAll('.snapm')],
+          at=i=>{scrollTo(0,sec.getBoundingClientRect().top+scrollY+parseFloat(m[i].style.top));return new Promise(r=>setTimeout(r,1500))},R={w:innerWidth,stops:m.length};
+          await at(1);R.growLeft=[...document.querySelectorAll('#im2 .br,#im2 .nd,#im2 .ndc')].filter(e=>e.classList.contains('br')?+e.style.strokeDashoffset>.001:+e.style.opacity<.999).length;
+          await at(3);const s4=document.getElementById('im4');R.red=s4.querySelectorAll('.cg.on').length;R.card=s4.querySelector('.m4c').classList.contains('on');
+          R.label=s4.querySelector('.m4n').textContent;R.snapped=Math.abs(scrollY-(sec.getBoundingClientRect().top+scrollY+parseFloat(m[3].style.top)))<2;return R}""", 375, 812)
+        self.assertEqual(got, {'w': 375, 'stops': 4, 'growLeft': 0, 'red': 4, 'card': True, 'label': '₹8–16 Cr', 'snapped': True})
+
+    def test_partner_steps_go_to_four_and_back(self):
+        # four cards and no hidden copies; the arrow keys stop at Step 4 with it fully in view; when the pause after the
+        # last key press ends (12 s) it rests at Step 4 (4 s), then slides back towards Step 1 instead of on to a copy of it
+        for width, height in [(375, 812), (1440, 900)]:
+            got = run_in_chrome(serve_root(self) + '/', """async()=>{const rail=document.querySelector('.p-rail'),tr=document.getElementById('pTrack'),
+              w=ms=>new Promise(r=>setTimeout(r,ms)),X=()=>-parseFloat(tr.style.transform.slice(12)),
+              dot=()=>[...document.querySelectorAll('.p-dots button')].findIndex(d=>d.getAttribute('aria-current')==='true'),
+              key=k=>rail.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
+              rail.scrollIntoView({block:'center'});await w(500);const R={cards:tr.children.length,start:X()};
+              key('ArrowLeft');await w(900);R.leftAtStart=X();
+              for(let i=0;i<5;i++){key('ArrowRight');await w(900)}
+              const c4=tr.children[tr.children.length-1].getBoundingClientRect(),rr=rail.getBoundingClientRect();
+              R.dot=dot();R.fourInView=c4.left>=rr.left&&c4.right<=rr.right+.5;const end=X();R.endMoved=end>0;
+              await w(13500);R.stillAtEnd=X()===end;await w(5000);const back=X();R.movedBack=back<end&&back>0;return R}""", width, height)
+            self.assertEqual(got, {'cards': 4, 'start': 0, 'leftAtStart': 0, 'dot': 3, 'fourInView': True, 'endMoved': True,
+                                   'stillAtEnd': True, 'movedBack': True}, width)
+
+    def test_privacy_policy_address_opens_the_policy(self):
+        text = (ROOT / 'privacy-policy/index.html').read_text()
+        self.assertEqual(re.findall(r'<meta http-equiv="refresh" content="0; url=([^"]*)">', text), ['/#privacy'])
+        self.assertEqual(re.findall(r"<script>location\.replace\('([^']*)'\)</script>", text), ['/#privacy'])
+        # over http, as GitHub Pages serves it: /privacy-policy ends on the home page with the policy panel open
+        got = run_in_chrome(serve_root(self) + '/privacy-policy', """async()=>{await new Promise(r=>setTimeout(r,300));const p=document.getElementById('privacy');
+          return {path:location.pathname,hash:location.hash,open:!!p&&!p.hidden&&getComputedStyle(p).display!=='none'}}""", 1440, 900, settle=2)
+        self.assertEqual(got, {'path': '/', 'hash': '#privacy', 'open': True})
 
     def test_no_old_domain(self):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
