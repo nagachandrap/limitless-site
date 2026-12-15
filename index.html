@@ -1308,7 +1308,7 @@ film.addEventListener('click',e=>{if(e.target===film)closeFilm()});
 film.addEventListener('keydown',e=>{if(e.key==='Escape')closeFilm()});
 
 /* waitlist form: FormSubmit relays it to the founding team's inbox; success is shown only once they confirm */
-const form=$('#wl'),TO='foundingteam@limitara.in',FORM_ENDPOINT='https://formsubmit.co/ajax/'+TO;
+const form=$('#wl'),TO='foundingteam@limitara.ai',FORM_ENDPOINT='https://formsubmit.co/ajax/'+TO;
 form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
  const chk=(id,eid,msg,test)=>{const f=$('#'+id),er=$('#'+eid),okv=test(f.value.trim());er.textContent=okv?'':msg;f.setAttribute('aria-invalid',okv?'false':'true');if(!okv&&!bad)bad=f};
  chk('f-name','e-name','Please add your name.',v=>v.length>1);

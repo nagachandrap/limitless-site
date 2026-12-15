@@ -233,7 +233,7 @@ class SiteTest(unittest.TestCase):
         _, page = load('/')
         js = '\n'.join(page.scripts)
         self.assertRegex(js, r"""['"]https://formsubmit\.co/ajax/['"]""")
-        self.assertRegex(js, r"""['"]foundingteam@limitara\.in['"]""")
+        self.assertRegex(js, r"""['"]foundingteam@limitara\.ai['"]""")
         forms = page.all('form')
         self.assertEqual(len(forms), 1)
         names = [a.get('name') for t, a in page.tags if t in {'input', 'textarea'}]
@@ -244,12 +244,12 @@ class SiteTest(unittest.TestCase):
             self.assertNotIn('limitless-enterprise', f.read_text(), f)
 
     def test_email_addresses(self):
-        # the website is limitara.ai, but mail goes to limitara.in; privacy@limitara.ai is the one exception
+        # the site names exactly two addresses: the form's recipient and the privacy contact
         found = {}
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html')]:
             for addr in re.findall(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+', f.read_text()):
                 found.setdefault(addr, set()).add(str(f.relative_to(ROOT)))
-        self.assertEqual(found, {'foundingteam@limitara.in': {'index.html'},
+        self.assertEqual(found, {'foundingteam@limitara.ai': {'index.html'},
                                  'privacy@limitara.ai': {'index.html'}})
 
     def test_canonical_domain(self):
