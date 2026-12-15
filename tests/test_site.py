@@ -125,6 +125,9 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(hrefs(header[0]), ['#top', '#future', '#order', '#team', '#join'])
         footer = re.findall(r'(?s)<nav class="f-nav" aria-label="Footer">(.*?)</nav>', text)
         self.assertEqual([hrefs(f) for f in footer], [['#future', '#order', '#team', '#join', '#privacy']])
+        # LinkedIn: only the founders' own profiles; no company page link in the footer
+        self.assertEqual(re.findall(r'href="(https://(?:www\.)?linkedin\.com/[^"]*)"', text),
+                         ['https://www.linkedin.com/in/nagachandrap/', 'https://www.linkedin.com/in/pratikgadia/'])
         # The Future page links into the home page's new sections
         future = {a.get('href') for a in load('/future/')[1].all('a') if a.get('href', '').startswith('/#')}
         self.assertEqual(future, {'/#order', '/#imagine', '/#about', '/#join'})
