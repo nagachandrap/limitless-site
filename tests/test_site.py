@@ -406,6 +406,16 @@ class SiteTest(unittest.TestCase):
           return {path:location.pathname,hash:location.hash,open:!!p&&!p.hidden&&getComputedStyle(p).display!=='none'}}""", 1440, 900, settle=2)
         self.assertEqual(got, {'path': '/', 'hash': '#privacy', 'open': True})
 
+    def test_personal_addresses_open_the_home_page(self):
+        base = serve_root(self)
+        for name in ('pratik', 'naga', 'shivansh'):
+            text = (ROOT / 'c' / name / 'index.html').read_text()
+            self.assertEqual(re.findall(r'<meta http-equiv="refresh" content="0; url=([^"]*)">', text), ['/'], name)
+            self.assertEqual(re.findall(r"<script>location\.replace\('([^']*)'\)</script>", text), ['/'], name)
+            got = run_in_chrome(f'{base}/c/{name}', """async()=>{await new Promise(r=>setTimeout(r,300));
+              return {path:location.pathname,h1:document.querySelector('h1')?.textContent.replace(/\\s+/g,' ').trim()}}""", 1440, 900, settle=2)
+            self.assertEqual(got, {'path': '/', 'h1': HOME_HEADINGS[0][1]}, name)
+
     def test_no_old_domain(self):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
             self.assertNotIn('limitless-enterprise', f.read_text(), f)
