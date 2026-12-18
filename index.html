@@ -157,7 +157,7 @@ button,input,textarea{font:inherit;color:inherit}
  <div class="h-in" id="hIn">
   <h1 id="hTitle"><span class="up" style="--dl:.25s">The Next Generation</span> <span class="up" style="--dl:.42s">of Your Business.</span></h1>
   <p class="lede up" style="--dl:.7s">A business that runs itself. Grows itself. And brings out the<br class="lb"> extraordinary in everyone.</p>
-  <div class="ctas up" style="--dl:.85s"><button class="ghost" id="play" type="button"><span class="pl"></span>Watch the Vision</button></div>
+  <div class="ctas up" style="--dl:.85s"><button class="ghost" id="play" type="button" data-goatcounter-click="film-play" data-goatcounter-title="Watch the Vision"><span class="pl"></span>Watch the Vision</button></div>
  </div>
  <div class="nv-wrap"><span class="nv up" style="--dl:1s"><img src="/assets/home/nvidia.png" alt="NVIDIA" width="469" height="95"><span class="nv-t"><b>Inception Program</b><small>Member startup</small></span></span></div>
 </section>
@@ -1332,6 +1332,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
   const done=document.createElement('div');done.className='ok';done.setAttribute('role','status');
   done.innerHTML='<div class="r"></div><h3>Thank you for reaching out.</h3><p>We’ve received your message. Our team will review your enquiry and follow up using the contact details provided.</p>';
   form.replaceChildren(done);
+  window.goatcounter?.count?.({path:'waitlist-signup',title:'Waitlist sign-up',event:true});
  }catch(err){
   // never report success we did not get; hand the visitor a pre-filled way through
   btn.disabled=false;btn.textContent=label;
@@ -1655,5 +1656,7 @@ html.pp-open{overflow:hidden;scroll-snap-type:none}
 .order .o-cap{margin-top:0}
 @media(min-width:901px){.order .o-line{font-size:clamp(28px,2.6vw,40px);max-width:13em}}
 </style>
+<!-- GoatCounter: cookie-free visit counts, https://limitara.goatcounter.com (localhost is not counted) -->
+<script data-goatcounter="https://limitara.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 </html>
