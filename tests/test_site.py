@@ -410,11 +410,28 @@ class SiteTest(unittest.TestCase):
         base = serve_root(self)
         for name in ('pratik', 'naga', 'shivansh'):
             text = (ROOT / 'c' / name / 'index.html').read_text()
-            self.assertEqual(re.findall(r'<meta http-equiv="refresh" content="0; url=([^"]*)">', text), ['/'], name)
-            self.assertEqual(re.findall(r"<script>location\.replace\('([^']*)'\)</script>", text), ['/'], name)
+            self.assertEqual(re.findall(r'<meta http-equiv="refresh" content="0; url=([^"]*)">', text), [f'/?utm_campaign={name}'], name)
+            self.assertEqual(re.findall(r"<script>location\.replace\('([^']*)'\)</script>", text), [f'/?utm_campaign={name}'], name)
             got = run_in_chrome(f'{base}/c/{name}', """async()=>{await new Promise(r=>setTimeout(r,300));
-              return {path:location.pathname,h1:document.querySelector('h1')?.textContent.replace(/\\s+/g,' ').trim()}}""", 1440, 900, settle=2)
-            self.assertEqual(got, {'path': '/', 'h1': HOME_HEADINGS[0][1]}, name)
+              return {path:location.pathname,query:location.search,h1:document.querySelector('h1')?.textContent.replace(/\\s+/g,' ').trim()}}""", 1440, 900, settle=2)
+            self.assertEqual(got, {'path': '/', 'query': f'?utm_campaign={name}', 'h1': HOME_HEADINGS[0][1]}, name)
+
+    def test_visits_are_counted(self):
+        for url in PAGES:
+            self.assertEqual([a for a in load(url)[1].all('script') if 'src' in a], [{
+                'data-goatcounter': 'https://limitara.goatcounter.com/count', 'async': None, 'src': 'https://gc.zgo.at/count.v5.js',
+                'crossorigin': 'anonymous', 'integrity': 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ'}], url)
+        self.assertEqual([(a['id'], a['data-goatcounter-click']) for _, a in load('/')[1].tags if 'data-goatcounter-click' in a], [('play', 'film-play')])
+
+    def test_only_a_confirmed_signup_is_counted(self):
+        base = serve_root(self)
+        for ok, want in [('true', [{'path': 'waitlist-signup', 'title': 'Waitlist sign-up', 'event': True}]), ('false', [])]:
+            got = run_in_chrome(base + '/', """async()=>{const calls=[];window.goatcounter={count:v=>calls.push(v)};
+              window.fetch=()=>Promise.resolve(new Response('{"success":%s}'));
+              for(const[id,v]of[['f-name','Test Person'],['f-co','Acme'],['f-role','COO'],['f-mail','test@example.com']])document.getElementById(id).value=v;
+              document.getElementById('wl').requestSubmit();await new Promise(r=>setTimeout(r,500));
+              return {calls,thanks:!!document.querySelector('#wl .ok')}}""" % ok, 1440, 900)
+            self.assertEqual(got, {'calls': want, 'thanks': ok == 'true'})
 
     def test_no_old_domain(self):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
