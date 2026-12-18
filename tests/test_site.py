@@ -31,10 +31,11 @@ def serve_root(test):
     return 'http://127.0.0.1:%d' % server.server_port
 
 
-def run_in_chrome(url, expr, width, height, timeout=120, settle=0):
+def run_in_chrome(url, expr, width, height, timeout=120, settle=0, before=''):
     """Open url in headless Chrome at width x height (a phone below 700) and return what the async JS expression
     `expr` resolves to. Unlike --dump-dom with virtual time, this runs in real time, so animation frames (which drive
-    the scroll scenes and the partner steps) actually run. Talks to Chrome over --remote-debugging-pipe (fds 3, 4)."""
+    the scroll scenes and the partner steps) actually run. `before` is JS run
+    ahead of the page's own scripts, in frames too. Talks to Chrome over --remote-debugging-pipe (fds 3, 4)."""
     to_chrome_r, to_chrome_w = os.pipe()
     from_chrome_r, from_chrome_w = os.pipe()
     profile = tempfile.mkdtemp()
@@ -69,6 +70,9 @@ def run_in_chrome(url, expr, width, height, timeout=120, settle=0):
         target = call('Target.createTarget', {'url': 'about:blank'})['targetId']
         s = call('Target.attachToTarget', {'targetId': target, 'flatten': True})['sessionId']
         call('Emulation.setDeviceMetricsOverride', {'width': width, 'height': height, 'deviceScaleFactor': 1, 'mobile': width < 700}, s)
+        if before:
+            call('Page.enable', session=s)
+            call('Page.addScriptToEvaluateOnNewDocument', {'source': before}, s)
         call('Page.navigate', {'url': url}, s)
         time.sleep(settle)  # a page that redirects at once: let it land before running expr
         res = call('Runtime.evaluate', {'expression': "(async()=>{await new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r));"
@@ -414,14 +418,32 @@ class SiteTest(unittest.TestCase):
             self.assertEqual(re.findall(r"<script>location\.replace\('([^']*)'\)</script>", text), [f'/?utm_campaign={name}'], name)
             got = run_in_chrome(f'{base}/c/{name}', """async()=>{await new Promise(r=>setTimeout(r,300));
               return {path:location.pathname,query:location.search,h1:document.querySelector('h1')?.textContent.replace(/\\s+/g,' ').trim()}}""", 1440, 900, settle=2)
-            self.assertEqual(got, {'path': '/', 'query': f'?utm_campaign={name}', 'h1': HOME_HEADINGS[0][1]}, name)
+            self.assertEqual(got, {'path': '/', 'query': '', 'h1': HOME_HEADINGS[0][1]}, name)
 
     def test_visits_are_counted(self):
+        founder = {'onload': "if(FOUNDER)goatcounter.count({path:'/c/'+FOUNDER,title:'Founder link: '+FOUNDER})"}
         for url in PAGES:
-            self.assertEqual([a for a in load(url)[1].all('script') if 'src' in a], [{
+            self.assertEqual([a for a in load(url)[1].all('script') if 'src' in a], [{**(founder if url == '/' else {}),
                 'data-goatcounter': 'https://limitara.goatcounter.com/count', 'async': None, 'src': 'https://gc.zgo.at/count.v5.js',
                 'crossorigin': 'anonymous', 'integrity': 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ'}], url)
         self.assertEqual([(a['id'], a['data-goatcounter-click']) for _, a in load('/')[1].tags if 'data-goatcounter-click' in a], [('play', 'film-play')])
+
+    def test_each_founder_link_is_counted_on_its_own(self):
+        # GoatCounter counts a person once per page per 8 hours, so each link needs its own page (/c/<name>) beside the home
+        # visit. Its real script runs here, with sending replaced by a recorder; the links open one after another.
+        before = """if(top!==self){window.goatcounter={allow_local:true,allow_frame:true};
+          Navigator.prototype.sendBeacon=u=>{top.sent.push(Object.fromEntries(new URL(u).searchParams));return true}}"""
+        got = run_in_chrome(serve_root(self) + '/future/', """async()=>{const out={};
+          for(const n of ['pratik','naga','shivansh','pune-expo']){window.sent=[];const f=document.createElement('iframe');
+            f.src=n==='pune-expo'?'/?utm_campaign='+n:'/c/'+n;document.body.append(f);
+            for(let i=0;i<50&&!sent.length;i++)await new Promise(r=>setTimeout(r,200));
+            await new Promise(r=>setTimeout(r,1000));
+            out[n]={url:f.contentWindow.location.pathname+f.contentWindow.location.search,
+              sent:sent.map(h=>[h.p.split('?')[0],h.q||null,(h.r||'').includes('/c/')])};f.remove()}
+          return out}""", 1440, 900, before=before)
+        self.assertEqual(got, {
+            **{n: {'url': '/', 'sent': [['/', None, False], ['/c/' + n, None, False]]} for n in ('pratik', 'naga', 'shivansh')},
+            'pune-expo': {'url': '/?utm_campaign=pune-expo', 'sent': [['/', '?utm_campaign=pune-expo', False]]}})
 
     def test_only_a_confirmed_signup_is_counted(self):
         base = serve_root(self)
