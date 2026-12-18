@@ -1656,7 +1656,13 @@ html.pp-open{overflow:hidden;scroll-snap-type:none}
 .order .o-cap{margin-top:0}
 @media(min-width:901px){.order .o-line{font-size:clamp(28px,2.6vw,40px);max-width:13em}}
 </style>
+<script>
+/* founder links: /c/<name> lands here as /?utm_campaign=<name>. GoatCounter counts a person once per page per 8 hours, so each
+   link is counted as a page of its own (onload below) beside the home visit. The address is tidied first, before anything is sent */
+const FOUNDER=/^(pratik|naga|shivansh)$/.exec(new URLSearchParams(location.search).get('utm_campaign'))?.[1];
+if(FOUNDER)history.replaceState(null,'',location.pathname+location.hash);
+</script>
 <!-- GoatCounter: cookie-free visit counts, https://limitara.goatcounter.com (localhost is not counted) -->
-<script data-goatcounter="https://limitara.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<script data-goatcounter="https://limitara.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ" onload="if(FOUNDER)goatcounter.count({path:'/c/'+FOUNDER,title:'Founder link: '+FOUNDER})"></script>
 </body>
 </html>
