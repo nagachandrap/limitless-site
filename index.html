@@ -743,7 +743,7 @@ html.rm .pc[aria-hidden]{display:none}
    <div><dt>Company</dt><dd>Limitara Technologies Private Limited</dd></div>
    <div><dt>CIN</dt><dd>U62010KA2026PTC220706</dd></div>
    <div><dt>Effective date</dt><dd>13 May 2026</dd></div>
-   <div><dt>Last updated</dt><dd>12 November 2026</dd></div>
+   <div><dt>Last updated</dt><dd>20 December 2026</dd></div>
    <div><dt>Privacy questions</dt><dd><a href="mailto:privacy@limitara.ai">privacy@limitara.ai</a></dd></div>
    <div><dt>Grievance Officer</dt><dd><a href="#pp-15" data-pp-go>Nagachandra P Rao</a></dd></div>
   </dl>
@@ -792,7 +792,7 @@ html.rm .pc[aria-hidden]{display:none}
    <tr><th scope="row">Account and access</th><td data-l="Examples">Login ID, role and permissions, the entities and plants you can see, sign-in records</td><td data-l="Where it comes from">You, your organisation’s administrator</td></tr>
    <tr><th scope="row">WhatsApp interactions</th><td data-l="Examples">WhatsApp number and display name; messages, voice notes, images and documents you send to the Limitless assistant; approvals and replies</td><td data-l="Where it comes from">You, through WhatsApp</td></tr>
    <tr><th scope="row">Business system data</th><td data-l="Examples">Records your organisation connects to Limitless, such as purchase orders, approvers, and vendor, customer and employee details</td><td data-l="Where it comes from">Your organisation’s ERP, Tally, MES and other systems</td></tr>
-   <tr><th scope="row">Usage and device</th><td data-l="Examples">IP address, device and browser type, features used, timestamps, error logs</td><td data-l="Where it comes from">Collected automatically when you use our website or platform</td></tr>
+   <tr><th scope="row">Usage and device</th><td data-l="Examples">IP address, approximate location worked out from it, device and browser type, features used, timestamps, error logs</td><td data-l="Where it comes from">Collected automatically when you use our website or platform</td></tr>
    <tr><th scope="row">Commercial</th><td data-l="Examples">Billing contact, GSTIN, invoices, payment records</td><td data-l="Where it comes from">You or your organisation</td></tr>
    <tr><th scope="row">Communications</th><td data-l="Examples">Emails, support tickets, call notes, and meeting recordings or transcripts where participants are told in advance</td><td data-l="Where it comes from">You</td></tr>
    <tr><th scope="row">Recruitment</th><td data-l="Examples">CV, education, work history, references</td><td data-l="Where it comes from">You, recruiters, referees</td></tr>
@@ -910,9 +910,10 @@ html.rm .pc[aria-hidden]{display:none}
   <table class="pp-t"><thead><tr><th>Type</th><th>What it does</th><th>Can you turn it off?</th></tr></thead><tbody>
    <tr><th scope="row">Strictly necessary</th><td data-l="What it does">Keeps you signed in, keeps the site secure, balances traffic</td><td data-l="Can you turn it off?">No; the site will not work without them</td></tr>
    <tr><th scope="row">Preferences</th><td data-l="What it does">Remembers settings such as language</td><td data-l="Can you turn it off?">Yes</td></tr>
-   <tr><th scope="row">Analytics</th><td data-l="What it does">Shows which pages and features are used, so we can improve them</td><td data-l="Can you turn it off?">Yes</td></tr>
+   <tr><th scope="row">Analytics</th><td data-l="What it does">Google Analytics: shows which pages and features are used, and visitors’ approximate location, so we can improve them. Set only if you accept</td><td data-l="Can you turn it off?">Yes</td></tr>
   </tbody></table>
-  <p>You can accept or decline optional cookies in our cookie banner, and delete or block cookies in your browser settings.</p>
+  <p>On our website, analytics cookies are set only if you choose Accept in the cookie bar. We remember your choice in your browser. You can change it at any time through “Cookie settings” at the foot of the page, and delete or block cookies in your browser settings.</p>
+   <p>We also count visits to our website with GoatCounter, which sets no cookies. It records the page, the site you came from, your browser, operating system and screen size, and your approximate location (country and state), worked out from your IP address. It does not store the IP address.</p>
 
   <h2 id="pp-15">15. Grievance Officer and contact</h2>
   <p>Our Grievance Officer handles questions, requests and complaints about personal data; we acknowledge within 2 working days and resolve within 30 days.</p>
@@ -1333,6 +1334,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();let bad=null;
   done.innerHTML='<div class="r"></div><h3>Thank you for reaching out.</h3><p>We’ve received your message. Our team will review your enquiry and follow up using the contact details provided.</p>';
   form.replaceChildren(done);
   window.goatcounter?.count?.({path:'waitlist-signup',title:'Waitlist sign-up',event:true});
+  window.gtag?.('event','generate_lead');
  }catch(err){
   // never report success we did not get; hand the visitor a pre-filled way through
   btn.disabled=false;btn.textContent=label;
@@ -1664,5 +1666,6 @@ if(FOUNDER)history.replaceState(null,'',location.pathname+location.hash);
 </script>
 <!-- GoatCounter: cookie-free visit counts, https://limitara.goatcounter.com (localhost is not counted) -->
 <script data-goatcounter="https://limitara.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ" onload="if(FOUNDER)goatcounter.count({path:'/c/'+FOUNDER,title:'Founder link: '+FOUNDER})"></script>
+<script src="/assets/consent.js" defer></script>
 </body>
 </html>
