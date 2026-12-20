@@ -471,6 +471,7 @@ class SiteTest(unittest.TestCase):
             for(let i=0;i<100&&!(f.contentWindow.location.pathname==='/'&&f.contentWindow.document.querySelector('.cookiebar'));i++)await new Promise(r=>setTimeout(r,100));
             const w=f.contentWindow,v={bar:!w.document.querySelector('.cookiebar').hidden,ga:ga(w),sent:sent(w)};f.remove();return v};
           out.first={shown:!bar.hidden,bottom:r.bottom===innerHeight,wide:r.width===document.documentElement.clientWidth,slim:r.height>=50&&r.height<=90,
+            colours:[bar,...bar.querySelectorAll('a,button')].map(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color].join(' / ')),
             focusLeft:document.activeElement===document.body,pageFree:!bar.contains(document.elementFromPoint(innerWidth/2,innerHeight/2)),ga:ga(),sent:sent()};
           press('Decline');out.declined={shown:!bar.hidden,ga:ga()};out.nextVisit=await visit('/');
           $('.cookieset').click();out.reopened=!bar.hidden;
@@ -484,7 +485,8 @@ class SiteTest(unittest.TestCase):
         for width, height in ((1440, 900), (375, 812)):
             got = run_in_chrome(live + '/', js, width, height, flags=flags)
             self.assertEqual(got, {
-                'first': {'shown': True, 'bottom': True, 'wide': True, 'slim': True, 'focusLeft': True, 'pageFree': True, 'ga': [], 'sent': []},
+                'first': {'shown': True, 'bottom': True, 'wide': True, 'slim': True,
+                          'colours': ['rgb(92, 51, 159) / rgb(255, 255, 255)'] + ['rgba(0, 0, 0, 0) / rgb(255, 255, 255)'] * 3, 'focusLeft': True, 'pageFree': True, 'ga': [], 'sent': []},
                 'declined': {'shown': False, 'ga': []}, 'nextVisit': {'bar': False, 'ga': [], 'sent': []}, 'reopened': True,
                 'accepted': {'shown': False, 'ga': src, 'sent': [['config', 'G-C5LMSQ8246', quiet], ['event', 'film_play']]},
                 'founder': {'bar': False, 'ga': src, 'sent': [['config', 'G-C5LMSQ8246', quiet], ['event', 'founder_naga']]},

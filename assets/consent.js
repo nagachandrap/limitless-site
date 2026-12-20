@@ -26,12 +26,12 @@ const stop=()=>{
 };
 
 document.head.insertAdjacentHTML('beforeend',`<style>
-.cookiebar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:10px 24px;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom));background:#fff;color:var(--navy);border-top:1px solid #E3DFF0;font-size:14px;line-height:1.35}
+.cookiebar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:10px 24px;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom));background:var(--vio);color:#fff;font-size:14px;line-height:1.35}
 .cookiebar[hidden]{display:none}.cookiebar p{margin:0}.cookiebar a{text-decoration:underline;white-space:nowrap}
 .cookiebar div{display:flex;gap:8px;flex:none}
-.cookiebar button{min-height:40px;padding:0 16px;border:1px solid var(--navy);border-radius:10px;background:none;font-weight:500;cursor:pointer}
-.cookiebar button:hover{background:var(--navy);color:#fff}
-.cookiebar :focus-visible,.cookieset:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.cookiebar button{min-height:40px;padding:0 16px;border:1px solid #fff;border-radius:10px;background:none;font-weight:500;cursor:pointer}
+.cookiebar button:hover{background:#fff;color:var(--navy)}
+.cookiebar :focus-visible{outline:2px solid #FFBE00;outline-offset:2px}.cookieset:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
 .cookiebar:not([hidden])~.foot{padding-bottom:110px}
 .cookieset{padding:6px 0;border:0;background:none;cursor:pointer}.cookieset:hover{color:var(--navy)}
 @media(max-width:700px){.cookiebar{justify-content:space-between;gap:12px;font-size:13px}.cookiebar button{padding:0 11px}}
