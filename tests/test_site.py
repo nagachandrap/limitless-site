@@ -31,7 +31,7 @@ def serve_root(test):
     return 'http://127.0.0.1:%d' % server.server_port
 
 
-def run_in_chrome(url, expr, width, height, timeout=120, settle=0, before=''):
+def run_in_chrome(url, expr, width, height, timeout=120, settle=0, before='', flags=()):
     """Open url in headless Chrome at width x height (a phone below 700) and return what the async JS expression
     `expr` resolves to. Unlike --dump-dom with virtual time, this runs in real time, so animation frames (which drive
     the scroll scenes and the partner steps) actually run. `before` is JS run
@@ -43,7 +43,7 @@ def run_in_chrome(url, expr, width, height, timeout=120, settle=0, before=''):
     def fds():
         os.dup2(to_chrome_r, 3)
         os.dup2(from_chrome_w, 4)
-    proc = subprocess.Popen([CHROME, '--headless=new', '--remote-debugging-pipe', '--no-first-run', '--user-data-dir=' + profile, 'about:blank'],
+    proc = subprocess.Popen([CHROME, '--headless=new', '--remote-debugging-pipe', '--no-first-run', *flags, '--user-data-dir=' + profile, 'about:blank'],
                             pass_fds=(3, 4), preexec_fn=fds, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     os.close(to_chrome_r)
     os.close(from_chrome_w)
@@ -423,7 +423,7 @@ class SiteTest(unittest.TestCase):
     def test_visits_are_counted(self):
         founder = {'onload': "if(FOUNDER)goatcounter.count({path:'/c/'+FOUNDER,title:'Founder link: '+FOUNDER})"}
         for url in PAGES:
-            self.assertEqual([a for a in load(url)[1].all('script') if 'src' in a], [{**(founder if url == '/' else {}),
+            self.assertEqual([a for a in load(url)[1].all('script') if 'src' in a and a['src'] != '/assets/consent.js'], [{**(founder if url == '/' else {}),
                 'data-goatcounter': 'https://limitara.goatcounter.com/count', 'async': None, 'src': 'https://gc.zgo.at/count.v5.js',
                 'crossorigin': 'anonymous', 'integrity': 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ'}], url)
         self.assertEqual([(a['id'], a['data-goatcounter-click']) for _, a in load('/')[1].tags if 'data-goatcounter-click' in a], [('play', 'film-play')])
@@ -448,12 +448,50 @@ class SiteTest(unittest.TestCase):
     def test_only_a_confirmed_signup_is_counted(self):
         base = serve_root(self)
         for ok, want in [('true', [{'path': 'waitlist-signup', 'title': 'Waitlist sign-up', 'event': True}]), ('false', [])]:
-            got = run_in_chrome(base + '/', """async()=>{const calls=[];window.goatcounter={count:v=>calls.push(v)};
+            got = run_in_chrome(base + '/', """async()=>{const calls=[],ga=[];window.goatcounter={count:v=>calls.push(v)};window.gtag=(...a)=>ga.push(a);
               window.fetch=()=>Promise.resolve(new Response('{"success":%s}'));
               for(const[id,v]of[['f-name','Test Person'],['f-co','Acme'],['f-role','COO'],['f-mail','test@example.com']])document.getElementById(id).value=v;
               document.getElementById('wl').requestSubmit();await new Promise(r=>setTimeout(r,500));
-              return {calls,thanks:!!document.querySelector('#wl .ok')}}""" % ok, 1440, 900)
-            self.assertEqual(got, {'calls': want, 'thanks': ok == 'true'})
+              return {calls,ga,thanks:!!document.querySelector('#wl .ok')}}""" % ok, 1440, 900)
+            self.assertEqual(got, {'calls': want, 'ga': [['event', 'generate_lead']] if ok == 'true' else [], 'thanks': ok == 'true'})
+
+    def test_google_analytics_waits_for_accept(self):
+        # the real page under its real name (GA is off elsewhere), with every outside server unreachable so nothing is counted
+        self.assertEqual([a for a in load('/')[1].all('script') if a.get('src') == '/assets/consent.js'],
+                         [{'src': '/assets/consent.js', 'defer': None}])
+        base = serve_root(self)
+        live = base.replace('127.0.0.1', 'limitara.ai')
+        flags = ['--host-resolver-rules=MAP limitara.ai 127.0.0.1,MAP *.goatcounter.com ~NOTFOUND,MAP gc.zgo.at ~NOTFOUND,'
+                 'MAP *.googletagmanager.com ~NOTFOUND,MAP *.google-analytics.com ~NOTFOUND', '--disable-features=HttpsUpgrades']
+        js = """async()=>{const $=q=>document.querySelector(q),bar=$('.cookiebar'),r=bar.getBoundingClientRect(),out={};
+          const ga=(w=window)=>[...w.document.scripts].filter(s=>s.src.includes('googletagmanager')).map(s=>s.src);
+          const sent=(w=window)=>(w.dataLayer||[]).map(a=>[...a]).filter(a=>a[0]!=='js'&&a[0]!=='consent');
+          const press=t=>[...bar.querySelectorAll('button')].find(b=>b.textContent===t).click();
+          const visit=async u=>{const f=document.createElement('iframe');f.src=u;document.body.append(f);
+            for(let i=0;i<100&&!(f.contentWindow.location.pathname==='/'&&f.contentWindow.document.querySelector('.cookiebar'));i++)await new Promise(r=>setTimeout(r,100));
+            const w=f.contentWindow,v={bar:!w.document.querySelector('.cookiebar').hidden,ga:ga(w),sent:sent(w)};f.remove();return v};
+          out.first={shown:!bar.hidden,bottom:r.bottom===innerHeight,wide:r.width===document.documentElement.clientWidth,slim:r.height>=50&&r.height<=90,
+            focusLeft:document.activeElement===document.body,pageFree:!bar.contains(document.elementFromPoint(innerWidth/2,innerHeight/2)),ga:ga(),sent:sent()};
+          press('Decline');out.declined={shown:!bar.hidden,ga:ga()};out.nextVisit=await visit('/');
+          $('.cookieset').click();out.reopened=!bar.hidden;
+          press('Accept');$('#play').click();out.accepted={shown:!bar.hidden,ga:ga(),sent:sent()};
+          out.founder=await visit('/c/naga');
+          document.cookie='_ga=1;path=/;domain=.limitara.ai';document.cookie='_ga_C5LMSQ8246=1;path=/;domain=.limitara.ai';out.cookiesSet=document.cookie.split('; ').length;
+          $('.cookieset').click();press('Decline');out.withdrawn={off:window['ga-disable-G-C5LMSQ8246'],cookies:document.cookie};
+          return out}"""
+        src = ['https://www.googletagmanager.com/gtag/js?id=G-C5LMSQ8246']
+        quiet = {'allow_google_signals': False, 'allow_ad_personalization_signals': False}
+        for width, height in ((1440, 900), (375, 812)):
+            got = run_in_chrome(live + '/', js, width, height, flags=flags)
+            self.assertEqual(got, {
+                'first': {'shown': True, 'bottom': True, 'wide': True, 'slim': True, 'focusLeft': True, 'pageFree': True, 'ga': [], 'sent': []},
+                'declined': {'shown': False, 'ga': []}, 'nextVisit': {'bar': False, 'ga': [], 'sent': []}, 'reopened': True,
+                'accepted': {'shown': False, 'ga': src, 'sent': [['config', 'G-C5LMSQ8246', quiet], ['event', 'film_play']]},
+                'founder': {'bar': False, 'ga': src, 'sent': [['config', 'G-C5LMSQ8246', quiet], ['event', 'founder_naga']]},
+                'cookiesSet': 2, 'withdrawn': {'off': True, 'cookies': ''}}, width)
+        # previews on localhost show the bar but never reach Google
+        self.assertEqual(run_in_chrome(base + '/', """async()=>{document.querySelectorAll('.cookiebar button')[1].click();
+          return [...document.scripts].filter(s=>s.src.includes('googletagmanager')).length}""", 1440, 900, flags=flags), 0)
 
     def test_no_old_domain(self):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
