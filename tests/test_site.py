@@ -495,6 +495,11 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(run_in_chrome(base + '/', """async()=>{document.querySelectorAll('.cookiebar button')[1].click();
           return [...document.scripts].filter(s=>s.src.includes('googletagmanager')).length}""", 1440, 900, flags=flags), 0)
 
+    def test_founder_titles(self):
+        page = (ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertEqual(re.findall(r'<p class="role">([^<]*)</p><h3>([^<]*)</h3>', page),
+                         [('Co-founder &amp; CEO', 'Nagachandra Rao'), ('Co-founder', 'Pratik Gadia')])
+
     def test_no_old_domain(self):
         for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), ROOT / 'CNAME']:
             self.assertNotIn('limitless-enterprise', f.read_text(), f)
