@@ -420,6 +420,27 @@ class SiteTest(unittest.TestCase):
               return {path:location.pathname,query:location.search,h1:document.querySelector('h1')?.textContent.replace(/\\s+/g,' ').trim()}}""", 1440, 900, settle=2)
             self.assertEqual(got, {'path': '/', 'query': '', 'h1': HOME_HEADINGS[0][1]}, name)
 
+    def test_vision_link_opens_the_film(self):
+        film = '/assets/home/vision-cta.mp4'
+        text = (ROOT / 'vision' / 'index.html').read_text()
+        self.assertEqual(re.findall(r'url=([^"]*)">', text), [film])
+        self.assertTrue((ROOT / film.lstrip('/')).is_file())
+        base = serve_root(self)
+        # GoatCounter's real script, sending recorded instead: the visit is counted once as /vision, then the film opens
+        before = """if(top!==self){window.goatcounter={allow_local:true,allow_frame:true};
+          Navigator.prototype.sendBeacon=u=>{top.sent.push(Object.fromEntries(new URL(u).searchParams).p);return true}}"""
+        got = run_in_chrome(base + '/future/', """async()=>{window.sent=[];const f=document.createElement('iframe');f.src='/vision';document.body.append(f);
+          for(let i=0;i<80&&f.contentWindow.location.pathname!=='%s';i++)await new Promise(r=>setTimeout(r,100));
+          await new Promise(r=>setTimeout(r,500));return {at:f.contentWindow.location.pathname,sent}}""" % film, 1440, 900, before=before)
+        self.assertEqual(got, {'at': film, 'sent': ['/vision']})
+        # if GoatCounter can't be reached (blocked or offline) the film still opens, and the browser can play it
+        for host in ('gc.zgo.at ~NOTFOUND', 'gc.zgo.at 10.255.255.1'):
+            got = run_in_chrome(base + '/vision', """async()=>{for(let i=0;i<50&&location.pathname!=='%s';i++)await new Promise(r=>setTimeout(r,100));
+              const v=document.querySelector('video');if(v){v.muted=true;await v.play();await new Promise(r=>setTimeout(r,800))}
+              return {at:location.pathname,playing:!!v&&v.currentTime>0,length:v&&Math.round(v.duration)}}""" % film, 1440, 900,
+              settle=2.5, flags=['--host-resolver-rules=MAP ' + host])
+            self.assertEqual(got, {'at': film, 'playing': True, 'length': 102}, host)
+
     def test_visits_are_counted(self):
         founder = {'onload': "if(FOUNDER)goatcounter.count({path:'/c/'+FOUNDER,title:'Founder link: '+FOUNDER})"}
         for url in PAGES:
